@@ -1,0 +1,19 @@
+name: Keep warm (AI OpenBuild judging)
+# Pings production so judges don't hit a cold Python function or a sleeping Neon database.
+# Runs every 10 minutes on Dec 11-17 (UTC); the year guard stops it after 2026.
+on:
+  schedule:
+    - cron: "*/10 * 11-17 12 *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping health and landing page
+        run: |
+          if [ "$(date -u +%Y)" != "2026" ] && [ "${{ github.event_name }}" = "schedule" ]; then echo "outside the judging window"; exit 0; fi
+          curl -fsS --max-time 40 https://redline-maths.vercel.app/api/health
+          echo
+          curl -fsS --max-time 40 -o /dev/null -w "landing %{http_code} %{time_total}s\n" https://redline-maths.vercel.app/

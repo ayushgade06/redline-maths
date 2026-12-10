@@ -1,0 +1,50 @@
+{
+ "note": "Real failures from committed eval runs and from development. 'got' is the measured output (eval/results/ablation.json, eval/results/raw/*); 'why' is the author's analysis of the code path.",
+ "cases": [
+  {
+   "title": "Right line, wrong name: matched on the answer, not on the writing",
+   "source": "eval/results/ablation.json (synthetic, 2026-12-10)",
+   "lines": ["5x + 3 = 2(x + 6)", "6x + 3 = 2x + 12", "x = 9/4"],
+   "expected": "line 2, ARITH_SLIP (5x copied as 6x)",
+   "got": "line 2, DIST_FIRST_ONLY (verified)",
+   "why": "Rules are matched by solution set, not by the written form. Applying 'multiplied only one term in the bracket' to line 1 (the 2 multiplies the 6 but not the x) gives 5x + 3 = x + 12, which happens to have the same solution x = 9/4 as the learner's line, so the wrong rule 'reproduced' it. The line verdict is still right; only the name is wrong.",
+   "status": "open: compare the rewritten line's form as well as its solution set"
+  },
+  {
+   "title": "A slip on a number that appears twice goes unnamed",
+   "source": "eval/results/ablation.json (synthetic, 2026-12-10)",
+   "lines": ["x^2 - 5x + 6 = 0", "(x - 3)(x - 3) = 0", "x = 3"],
+   "expected": "line 2, ARITH_SLIP",
+   "got": "line 2, no rule (unclassified); the model alone also said OTHER",
+   "why": "The slip search replaces every copy of a number at once. Here only one 3 should be a 2, so no single swap reproduces the line. Same cause for (x + 3)^2 = 16 → x + 4 = ±4.",
+   "status": "open: try one occurrence at a time"
+  },
+  {
+   "title": "Two rules explain the same line; the label picks one",
+   "source": "eval/results/ablation.json (synthetic, 2026-12-10)",
+   "lines": ["6 - (x + 2) = 3x", "8 - x = 3x", "x = 2"],
+   "expected": "line 2, DIST_FIRST_ONLY (generator's label)",
+   "got": "line 2, NEG_DIST_FIRST_ONLY, and the model alone chose the same",
+   "why": "For -(x + 2), 'multiplied only the first term by -1' and 'negative applied only to the first term' are the same rewrite. Redline's priority order prefers the sign rule. This is a labelling ambiguity, counted as a miss.",
+   "status": "accepted: both names are defensible"
+  },
+  {
+   "title": "Problem statement mangled: 'Solve x + 3 = 5' became '3 = 5'",
+   "source": "found by a new test while adding derivatives (engine/tests/test_openbuild.py::test_problem_words_strip_only_the_instruction)",
+   "lines": ["Solve x + 3 = 5", "x = 2"],
+   "expected": "problem x + 3 = 5; all steps verified",
+   "got": "before the fix: the problem text was cleaned to '3 = 5', which has no solution, so the final-answer check was wrong",
+   "why": "The instruction-stripping regex removed everything up to the first digit or bracket. Problems starting with a letter (x + 3 = 5, x(x+1)) lost their beginning. It shipped in the earlier version.",
+   "status": "fixed in this round (commit after v-ai-openbuild-start)"
+  },
+  {
+   "title": "The slip search could hang on exponents",
+   "source": "found while adding derivative tests (engine/redline/malrules.py::_match_slip)",
+   "lines": ["y = x^3 + 2x", "dy/dx = x^2 + 2"],
+   "expected": "line 2 wrong, answered in milliseconds",
+   "got": "before the fix: SymPy's solve() on 3^c + c = 29 ran past the 3 s timeout; repeated cases filled the worker pool",
+   "why": "To find an arithmetic slip, Redline replaces a number by an unknown c and solves for it. When the number was also an exponent (the 2 in x^2), the equation became transcendental. A timed-out Python thread can't be killed.",
+   "status": "fixed: exponents are never swapped; exponent slips are tested directly with nearby values"
+  }
+ ]
+}

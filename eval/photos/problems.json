@@ -1,0 +1,14 @@
+[
+ {"id": "P01", "topic": "linear", "problem": "Solve 5 - 2(x - 3) = 1"},
+ {"id": "P02", "topic": "linear", "problem": "Solve 7x - 4 = 3x + 12"},
+ {"id": "P03", "topic": "linear", "problem": "Solve 3(x + 4) - 5 = 16"},
+ {"id": "P04", "topic": "fractions", "problem": "Solve (x + 1)/4 = (x - 2)/3"},
+ {"id": "P05", "topic": "quadratic", "problem": "Solve x^2 - 5x + 6 = 0"},
+ {"id": "P06", "topic": "quadratic", "problem": "Solve (x - 2)^2 = 9"},
+ {"id": "P07", "topic": "quadratic", "problem": "Solve x^2 = 4x"},
+ {"id": "P08", "topic": "square root", "problem": "Solve sqrt(x + 7) = x + 1"},
+ {"id": "P09", "topic": "inequality", "problem": "Solve 5 - 3x > 11"},
+ {"id": "P10", "topic": "inequality", "problem": "Solve 3(x - 1) <= 2x + 4"},
+ {"id": "P11", "topic": "derivative", "problem": "Differentiate y = x^2 sin x"},
+ {"id": "P12", "topic": "derivative", "problem": "Differentiate y = (2x + 1)^5"}
+]
