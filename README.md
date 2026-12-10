@@ -2,6 +2,24 @@
 
 **Finds the exact line where your math went wrong. Won't give you the answer.**
 
+## AI OpenBuild 2026
+
+**Redline finds the exact line where your handwritten maths went wrong, proves it with a math engine, and coaches you without giving the answer.**
+Live: https://redline-maths.vercel.app (also https://redline-maths-eight.vercel.app) · How it works and measured results: `/how-it-works` · Write-up: [docs/SUBMISSION_AI_OPENBUILD.md](docs/SUBMISSION_AI_OPENBUILD.md)
+
+**History.** Redline started on Nov 25, 2026. Earlier versions were entered in the Global AI Builder's Challenge (3rd Place Overall and Best AI for Education, sibling repo [`redline`](https://github.com/ayushgade06/redline)) and in STEM2Connect (this repo). Work for AI OpenBuild is everything after the git tag `v-ai-openbuild-start`.
+
+**Added during AI OpenBuild** (`git log v-ai-openbuild-start..HEAD`):
+- Derivatives (power, product, quotient and chain rules; polynomial, trig, exp and log) and linear inequalities, with 4 new executable misconceptions (14 in total). (`ee6be31`)
+- **Why this verdict?**: an answer-free proof from the engine plus the misconception's rewrite rule. (`ee6be31`, `c63986f`)
+- A daily AI budget (`DAILY_AI_CAP`) with a friendly fallback to samples and typed steps. (`ee6be31`, `c63986f`)
+- **LLM alone vs Redline** ablation (242 cases, same model, raw outputs committed) and a prompt-injection evaluation (20 pages). (`129b0ef`)
+- Real-handwriting tooling (printable sheet, label tool, validator, `eval/run.py --set photos`), a keep-warm workflow, a port plan and a failure gallery. (`06ae472`)
+- Answer-guard fixes: hints may quote the learner's own earlier lines; AI hypothesis text is now guarded too. (`9d2cc68`, `ab41747`)
+- Live re-measurement and the AI OpenBuild docs. (`eb5143a`)
+
+---
+
 Redline reads a photo of your handwritten algebra or calculus, *proves* which line is wrong with a symbolic math engine, names the misconception behind it, and coaches you to fix it yourself — with hints that are checked by code so they can't contain the answer.
 
 AI OpenBuild 2026 (earlier version: STEM2Connect AI Hackathon 2026 · Education track)
@@ -10,7 +28,7 @@ AI OpenBuild 2026 (earlier version: STEM2Connect AI Hackathon 2026 · Education 
 - **Demo video:** _add the YouTube link here_
 - **How it works + live accuracy numbers:** `/how-it-works` in the app, and [`eval/results.md`](eval/results.md)
 
-![Results screen: line 2 underlined in red on the photo, with the verified diagnosis](docs/screenshots/results-desktop.jpg)
+![Results screen: line 2 underlined in red on the photo, with the verified diagnosis](docs/screenshots/results-verified.jpg)
 
 ---
 
@@ -149,7 +167,7 @@ Or build once and let the engine serve everything: `cd web && npm run build`, th
 ### Tests
 
 ```bash
-cd engine && pytest -q                  # 432 tests: parser, verifier, rules, guard, API (recorded fixtures), model-can't-change-verdict invariant
+cd engine && pytest -q                  # 433 tests: parser, verifier, rules, guard, API (recorded fixtures), model-can't-change-verdict invariant
 RUN_LIVE=1 pytest -q -k live            # opt-in live Claude test
 cd web && npm test                      # vitest: math rendering, image utils, gate storage, API errors, hint ladder
 python eval/generate.py && python eval/run.py            # synthetic evaluation (offline)

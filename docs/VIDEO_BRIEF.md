@@ -22,6 +22,9 @@ For the author to record and narrate. Every number below is from a committed res
 
 ## URLs to have open
 
+If https://redline-maths.vercel.app still shows the older app, the alias hasn't been moved yet (see PROGRESS, task 0): use https://redline-maths-eight.vercel.app instead.
+
+
 - https://redline-maths.vercel.app/ (landing)
 - https://redline-maths.vercel.app/check
 - https://redline-maths.vercel.app/how-it-works (scroll to "The AI alone vs Redline")

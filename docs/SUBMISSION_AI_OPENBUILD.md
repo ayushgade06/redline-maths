@@ -11,7 +11,7 @@ Deadline: **Dec 11, 2026, 10:15 AM IST**. Aim to submit by Dec 10, 10 PM IST.
 
 - **Name:** Redline
 - **Tagline:** Finds the exact line where your math went wrong. Won't give you the answer.
-- **Live demo:** https://redline-maths.vercel.app (no sign-up; 18+ gate; "Try a sample" works without a photo)
+- **Live demo:** https://redline-maths.vercel.app (**[YOU]** until the alias is moved, use https://redline-maths-eight.vercel.app; no sign-up; 18+ gate; "Try a sample" works without a photo)
 - **Code:** https://github.com/ayushgade06/redline-maths (MIT)
 - **Video:** **[YOU]** YouTube link (≤ 3 min, captions on, public)
 - **Themes:** Machine Learning/AI · Open Ended
@@ -37,7 +37,7 @@ unassisted exam (Bastani et al., PNAS 2025). Answers are free; locating your own
 7. **Class insights:** an instructor sees which mistakes a class makes; no names, no photos stored.
 
 Screenshots (in `docs/screenshots/`): `landing.jpg`, `review.jpg`, `results-verified.jpg`, `hints-hindi.jpg`,
-`derivative.jpg`, `inequality.jpg`, `how-it-works-ablation.jpg`, `class-dashboard.jpg`.
+`derivative.jpg`, `inequality.jpg`, `how-it-works-ablation.jpg`, `class-dashboard-test-data.jpg` (11 shares posted by the author for testing, not real students).
 
 ## 2. The AI: models, their roles, representative inputs and outputs
 
@@ -142,7 +142,7 @@ Also: built-in fallback hints are English only, and real handwriting is untested
 
 ## 6. How the main feature was tested
 
-- **432 engine tests** (pytest): parser accept/reject incl. hostile inputs (`__import__`, power towers, huge numbers; 20 new ones for the function names), correct solutions with zero false
+- **433 engine tests** (pytest): parser accept/reject incl. hostile inputs (`__import__`, power towers, huge numbers; 20 new ones for the function names), correct solutions with zero false
   alarms, seeded errors on the exact line, every misconception with ≥ 3 positive and ≥ 3 negative cases, the answer
   guard (leaks caught, safe hints pass), API routes with recorded real Claude responses, the AI cap, and the
   "model can't change a verdict" invariant. **25 web tests** (vitest), `tsc`, `vite build`, a key scan of the

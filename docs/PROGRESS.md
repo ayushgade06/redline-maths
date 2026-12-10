@@ -55,7 +55,7 @@ Work for AI OpenBuild starts at the annotated tag `v-ai-openbuild-start` (commit
 | `eval/run.py` (synthetic, 157 errors / 15 correct) | wrong line 100%, false alarms 0%, named 91.7%, explained 93.6%, verified 100% |
 | Live hints (2026-11-25 run) | 10% leaked before the guard → 0% after (n=20) |
 | Live sample sheets | 3/3 end to end, lines 100% exact |
-| https://redline-maths.vercel.app | HTTP 200, **but it served the older `redline` app** (a different Vercel project held the alias). Fixed by deploying this repo and moving the alias. |
+| https://redline-maths.vercel.app | HTTP 200, **but it serves the older `redline` app** (the `ai-builder` Vercel project holds that domain). This repo deploys to https://redline-maths-eight.vercel.app. |
 
 ## Done
 
@@ -70,7 +70,7 @@ Work for AI OpenBuild starts at the annotated tag `v-ai-openbuild-start` (commit
 | 2.1 | Inequalities | relational parsing, interval solution sets, `INEQ_NO_FLIP` (5 positive, negatives), guard treats intervals as answers, +11 fixtures (7 correct, 4 with the error), inequality sample sheet, `≤ ≥` rendering |
 | 2.2 | "Why this verdict?" | answer-free witness from the engine plus the rule's before→after |
 | 2.3 | Real-handwriting tooling | `eval/photos/sheet.pdf` (12 problems), `labels.json` schema + validator, `eval/label_tool.py`, `eval/run.py --set photos`. **No photos yet: [YOU]** |
-| 3 | Docs | README AI OpenBuild section, `AI_DISCLOSURE.md`, `docs/SUBMISSION_AI_OPENBUILD.md`, `docs/VIDEO_BRIEF.md`, screenshots |
+| 3 | Docs | README AI OpenBuild section, `AI_DISCLOSURE.md`, `docs/SUBMISSION_AI_OPENBUILD.md`, `docs/VIDEO_BRIEF.md`, 8 production screenshots in `docs/screenshots/` (the class dashboard shows 11 test shares I posted, and its file name says so) |
 | — | Invariant test | `test_model_output_never_changes_a_verdict` (adversarial model output in every AI call; verdict fields identical) and `test_verdict_modules_never_import_the_model` |
 
 ## Numbers (all 2026-12-10, model `claude-opus-5-5`)
@@ -93,7 +93,7 @@ Work for AI OpenBuild starts at the annotated tag `v-ai-openbuild-start` (commit
 | Sample sheets: lines read as the same math / character-exact | 100% / 88.2% (`sin x` read as `sin(x)`) | 17 lines | same |
 | Sample sheets: right line + misconception end to end | 5/5 | 5 | same |
 | Real handwriting | not measured | 0 | [YOU] |
-| Tests | pytest 432 passed, 1 skipped; vitest 25 | — | CI |
+| Tests | pytest 433 passed, 1 skipped; vitest 25 | — | CI |
 
 Pre-guard leak rates swing between runs on 20-hint samples (0–12.5% today); the after-guard rate has been 0% on every run.
 
@@ -103,6 +103,7 @@ Pre-guard leak rates swing between runs on 20-hint samples (0–12.5% today); th
 - The arithmetic-slip search could hang on exponents (`solve(3^c + c = 29)`); exponents are now tested directly.
 - An equation followed by an inequality was reported as a wrong final answer; final-answer checks now require the same kind of line.
 - Hints for inequalities nearly always fell back to the built-in text: the guard treated quoting the learner's own previous line (`-3x > 6`) as a leak, because it has the answer's solution set. Lines written before the error may now be quoted; later lines and the answer are still blocked (2 tests).
+- Production run-through: the AI hypothesis rationale was never passed through the answer guard (it said "recheck the sum of 5 and 6"); it now is, and a leaking rationale is dropped (test). The stacked dy/dx fraction overflowed its row; it now renders inline.
 - The live eval counted failed API calls as wrong answers (one run showed 0% on sheets during an API hiccup). A section with API failures now keeps the previous measurement and says so.
 
 ## Deviations
@@ -115,7 +116,7 @@ Pre-guard leak rates swing between runs on 20-hint samples (0–12.5% today); th
 | Live hint-leak test split in two | The original 20-hint algebra sample is kept as-is for comparison; derivatives and inequalities get their own 24-hint sample, round-robin over their rules. |
 | Leak definition for the guard | Quoting a line the learner wrote before the error is no longer counted as a leak (see bugs above). The pre-guard leak rate is measured with the same definition. |
 | Harder "stress" sets from `redline` not ported | Both engines already score 100% on typed line-finding; time went to new topics. |
-| Moved the `redline-maths.vercel.app` alias | It pointed at the older `redline` project. |
+| `redline-maths.vercel.app` alias **not moved yet** | It belongs to the older `ai-builder` (redline) project; moving it was blocked by a permission check. This project's production URL is https://redline-maths-eight.vercel.app. **[YOU]** see task 0. |
 
 ## Known issues
 
@@ -127,6 +128,8 @@ Pre-guard leak rates swing between runs on 20-hint samples (0–12.5% today); th
 - Rate limiting is still per instance (the AI cap is global).
 
 ## [YOU] tasks (only the author can do these)
+
+0. Point https://redline-maths.vercel.app at this app (it still serves the older `redline` app, and the old repo's README links to it): either `npx vercel alias set redline-maths-eight.vercel.app redline-maths.vercel.app`, or remove the domain from the `ai-builder` project and add it to `redline-maths` in the Vercel dashboard. Or use https://redline-maths-eight.vercel.app in the submission.
 
 1. Photograph real handwriting with `eval/photos/sheet.pdf`, label with `eval/label_tool.py`, run `python eval/run.py --set photos`, and publish what it measures.
 2. Optional user study: nobody has used Redline but the author. Don't claim one unless you run it.
