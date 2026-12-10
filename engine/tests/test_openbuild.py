@@ -389,3 +389,36 @@ def test_photo_label_validator(tmp_path, monkeypatch):
     assert any("unknown misconception" in e for e in label_tool.errors([good | {"misconception": "MADE_UP"}]))
     assert any("'checked'" in e for e in label_tool.errors([{k: v for k, v in good.items() if k != "checked"}]))
     assert label_tool.errors([good | {"lines": ["???"], "checked": False}]) == []  # drafts aren't engine-checked
+
+
+def test_guard_lets_hints_quote_the_learners_own_earlier_lines():
+    r = verify_lines("5 - 3x > 11", ["5 - 3x > 11", "-3x > 6", "x > -2"])
+    own = ["5 - 3x > 11", "-3x > 6"]
+    hint = "To get from `-3x > 6` to line 3, you divided by the number in front of x. Check the sign."
+    assert not guard.check(hint, "x", r.correct_set)  # without context it looks like an equivalent inequality
+    assert guard.check(hint, "x", r.correct_set, quoted=own)
+    assert guard.check("From -3x>6 to line 3, check the sign.", "x", r.correct_set, quoted=own)  # spacing ignored
+    for leak in ("So the answer is `x < -2`.", "Line 3 should be x < -2.", "Then -x > 2, so ...", "x is less than -2"):
+        assert not guard.check(leak, "x", r.correct_set, quoted=own), leak
+
+
+def test_hint_route_quotes_only_lines_before_the_error(monkeypatch):
+    monkeypatch.setattr(ai, "available", lambda: True)
+    drafts = iter(["Compare `-3x > 6` with line 3 and check the sign.", "unused"])
+    monkeypatch.setattr(ai, "hint", lambda *a, **k: next(drafts))
+    lines = [{"id": f"l{i}", "ascii": a} for i, a in enumerate(["5 - 3x > 11", "-3x > 6", "x > -2"])]
+    h = (
+        TestClient(main.app)
+        .post("/api/hint", json={"lines": lines, "error_line_id": "l2", "misconception_id": "INEQ_NO_FLIP", "level": 1})
+        .json()
+    )
+    assert h["source"] == "ai" and "-3x > 6" in h["text"]
+    # A later line that happens to be correct is not "already written before the error": still blocked.
+    lines = [{"id": f"l{i}", "ascii": a} for i, a in enumerate(["5 - 3x > 11", "-3x > 6", "x > -2", "x < -2"])]
+    drafts = iter(["Your last line `x < -2` is right, so fix line 3.", "Line 3 should be x < -2."])
+    h = (
+        TestClient(main.app)
+        .post("/api/hint", json={"lines": lines, "error_line_id": "l2", "misconception_id": "INEQ_NO_FLIP", "level": 1})
+        .json()
+    )
+    assert h["source"] == "template"

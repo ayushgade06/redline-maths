@@ -381,6 +381,7 @@ def hint(body: HintIn):
     deriv = is_derivative(prev)
     if deriv:  # the answer is f'(x): never show it, or the derivative of the part that went wrong
         fragment = [prev.expr] + ([_diff_focus(prev, focus)] if focus else [])
+    quoted = [ln.ascii for ln in body.lines[:i]] + ([body.problem] if body.problem else [])
     mid = body.misconception_id
     roots = set(res.correct_set) if res.correct_set is not None and res.correct_set.is_FiniteSet else set()
     example = None
@@ -405,14 +406,16 @@ def hint(body: HintIn):
                 draft = ai.hint(body.level, facts, body.lang, strict=strict)
             except (ai.AIUnavailable, ai.AIBadOutput):
                 break
-            if guard.check(draft, res.variable, res.correct_set, fragment, allow_brackets=not deriv):
+            if guard.check(draft, res.variable, res.correct_set, fragment, allow_brackets=not deriv, quoted=quoted):
                 text, source = draft, "ai"
                 break
             regenerated = True
             log.info(json.dumps({"event": "guard_blocked", "level": body.level, "strict": strict}))
     if text is None:
         text = _template_hint(mid, body.level, i + 1, focus, example)
-        if not guard.check(text, res.variable, res.correct_set, fragment, allow_brackets=not deriv):  # belt and braces
+        if not guard.check(
+            text, res.variable, res.correct_set, fragment, allow_brackets=not deriv, quoted=quoted
+        ):  # belt and braces
             text = f"Look closely at line {i + 1} and compare it with the line before, one term at a time."
     return {
         "text": text,

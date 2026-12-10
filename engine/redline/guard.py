@@ -52,20 +52,27 @@ def _key_numbers(correct_set) -> set:
         return set()
 
 
-def check(text: str, var: str, correct_set=None, correct_fragment=None, allow_brackets: bool = True) -> bool:
+def check(text: str, var: str, correct_set=None, correct_fragment=None, allow_brackets: bool = True, quoted=()) -> bool:
     """True when the hint is safe (no leak).
 
     correct_fragment: one SymPy expression or a list of them that must not appear.
     allow_brackets=False also checks spans with brackets (derivatives: the answer
     itself often has brackets, like `6x cos(3x^2)`).
+    quoted: lines the learner already wrote before the wrong one. Restating them reveals nothing new, even
+    though each has the same solution set as the answer (`-3x > 6` for `x < -2`).
     """
     frags = correct_fragment if isinstance(correct_fragment, list | tuple) else [correct_fragment]
     frags = [f for f in frags if f is not None]
-    result = _run(_check, text, var, correct_set, frags, allow_brackets)
+    own = {_same(q) for q in quoted}
+    result = _run(_check, text, var, correct_set, frags, allow_brackets, own)
     return bool(result)  # a timeout counts as unsafe
 
 
-def _check(text, var, correct_set, frags, allow_brackets) -> bool:
+def _same(line: str) -> str:
+    return normalize(line).replace(" ", "").lower()
+
+
+def _check(text, var, correct_set, frags, allow_brackets, own=frozenset()) -> bool:
     keys = _key_numbers(correct_set)
     interval = correct_set is not None and not correct_set.is_FiniteSet
     phrases = [_PHRASE] + ([_BOUND_PHRASE] if interval else [])
@@ -81,6 +88,8 @@ def _check(text, var, correct_set, frags, allow_brackets) -> bool:
     if not allow_brackets:  # `dy/dx = 6x cos(3x^2)`: the right side alone is the answer
         spans += [side for sp in spans if "=" in sp for side in sp.split("=") if side.strip()]
     for span in spans:
+        if _same(span) in own:
+            continue
         try:
             pl = parse_line(span, var)
         except ParseError:

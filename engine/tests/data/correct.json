@@ -25,5 +25,7 @@
   {"topic": "inequality", "lines": ["-2x < 6", "x > -3"]},
   {"topic": "inequality", "lines": ["5 - 3x >= 11", "-3x >= 6", "x <= -2"]},
   {"topic": "inequality", "lines": ["3(x - 1) <= 2x + 4", "3x - 3 <= 2x + 4", "x <= 7"]},
-  {"topic": "inequality", "lines": ["-x/4 > 2", "-x > 8", "x < -8"]}
+  {"topic": "inequality", "lines": ["-x/4 > 2", "-x > 8", "x < -8"]},
+  {"topic": "inequality", "lines": ["4x - 1 > 2x + 5", "2x > 6", "x > 3"]},
+  {"topic": "inequality", "lines": ["(x + 3)/2 <= 4", "x + 3 <= 8", "x <= 5"]}
 ]
