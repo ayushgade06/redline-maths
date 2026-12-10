@@ -12,7 +12,9 @@ function tokenize(src: string): Tok[] {
     .replace(/²/g, "^2")
     .replace(/³/g, "^3")
     .replace(/√/g, "sqrt")
-    .replace(/\+-|±/g, "±");
+    .replace(/\+-|±/g, "±")
+    .replace(/≤|=</g, "<=")
+    .replace(/≥|=>/g, ">=");
   const out: Tok[] = [];
   let i = 0;
   while (i < s.length) {
@@ -20,8 +22,12 @@ function tokenize(src: string): Tok[] {
     if (/\s/.test(c)) { i++; continue; }
     const num = /^\d+(\.\d+)?/.exec(s.slice(i));
     if (num) { out.push({ t: "num", v: num[0] }); i += num[0].length; continue; }
-    const word = /^(sqrt|or)\b/i.exec(s.slice(i));
+    const dd = /^d([a-z]?)\s*\/\s*d([a-z])/.exec(s.slice(i));
+    if (dd) { out.push({ t: "word", v: `\\frac{d${dd[1]}}{d${dd[2]}}` }); i += dd[0].length; continue; }
+    const word = /^(sqrt|sin|cos|tan|exp|ln|log|or)(?![a-z])/i.exec(s.slice(i));
     if (word) { out.push({ t: "word", v: word[0].toLowerCase() }); i += word[0].length; continue; }
+    const rel = /^(<=|>=)/.exec(s.slice(i));
+    if (rel) { out.push({ t: "op", v: rel[0] === "<=" ? "\\le " : "\\ge " }); i += 2; continue; }
     if (/[a-zA-Z]/.test(c)) { out.push({ t: "var", v: c }); i++; continue; }
     if (c === "(") out.push({ t: "lp", v: c });
     else if (c === ")") out.push({ t: "rp", v: c });
@@ -50,6 +56,8 @@ function group(toks: Tok[]): Node[] {
   return stack[0];
 }
 
+const FUNCS = new Set(["sin", "cos", "tan", "ln", "log"]);
+
 const isGroup = (n: Node): n is { group: Node[] } => "group" in n;
 
 function atom(n: Node, paren = true): string {
@@ -68,6 +76,14 @@ function render(nodes: Node[]): string {
       continue;
     }
     if (!isGroup(n) && n.t === "word" && n.v === "or") { parts.push("\\quad\\text{or}\\quad "); continue; }
+    if (!isGroup(n) && n.t === "word" && n.v === "exp") {
+      const arg = nodes[i + 1];
+      parts.push(`e^{${arg ? atom(arg, false) : ""}}`);
+      i++;
+      continue;
+    }
+    if (!isGroup(n) && n.t === "word" && FUNCS.has(n.v)) { parts.push(`\\${n.v} `); continue; }
+    if (!isGroup(n) && n.t === "word" && n.v.startsWith("\\frac")) { parts.push(n.v); continue; }
     if (!isGroup(n) && n.t === "op") {
       const next = nodes[i + 1];
       if (n.v === "^" && next) { parts.push(`^{${atom(next, false)}}`); i++; continue; }
@@ -104,6 +120,11 @@ export function asciiToLatex(src: string): string {
 export function asciiToSpeech(src: string): string {
   return src
     .replace(/sqrt/g, " square root of ")
+    .replace(/d([a-z])\s*\/\s*d([a-z])/g, " d $1 by d $2 ")
+    .replace(/<=/g, " is at most ")
+    .replace(/>=/g, " is at least ")
+    .replace(/</g, " is less than ")
+    .replace(/>/g, " is greater than ")
     .replace(/\^2/g, " squared")
     .replace(/\^(\d+)/g, " to the power $1")
     .replace(/-/g, " minus ")

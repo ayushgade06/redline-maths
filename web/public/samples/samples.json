@@ -46,5 +46,34 @@
       "misconception": "SQRT_LOST_NEG_ROOT"
     },
     "image": "/samples/square-root.jpg"
+  },
+  {
+    "id": "product-rule",
+    "title": "Derivative \u00b7 product rule",
+    "problem": "Differentiate  y = x^2 sin x",
+    "lines": [
+      "y = x^2 sin x",
+      "dy/dx = 2x cos x"
+    ],
+    "expect": {
+      "first_error": 1,
+      "misconception": "DERIV_PRODUCT_AS_PRODUCT"
+    },
+    "image": "/samples/product-rule.jpg"
+  },
+  {
+    "id": "inequality-flip",
+    "title": "Inequality \u00b7 negative divide",
+    "problem": "Solve  5 - 3x > 11",
+    "lines": [
+      "5 - 3x > 11",
+      "-3x > 6",
+      "x > -2"
+    ],
+    "expect": {
+      "first_error": 2,
+      "misconception": "INEQ_NO_FLIP"
+    },
+    "image": "/samples/inequality-flip.jpg"
   }
 ]

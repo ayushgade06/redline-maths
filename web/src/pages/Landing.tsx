@@ -43,7 +43,7 @@ function Sheet() {
 const STEPS = [
   { title: "Read", body: "Claude reads your handwriting line by line and marks where each line sits on the photo. You confirm it read you right." },
   { title: "Prove", body: "A symbolic math engine (SymPy) checks that each line keeps exactly the same solutions as the one before. The AI never decides what's correct." },
-  { title: "Name", body: "Ten known misconceptions are written as code. If one reproduces your line exactly, you get a verified diagnosis — not a guess." },
+  { title: "Name", body: "Fourteen known misconceptions, from sign slips to the chain rule, are written as code. If one reproduces your line exactly, you get a verified diagnosis — not a guess." },
   { title: "Coach", body: "Three hints, from a nudge to a worked example with different numbers. Each one is checked by code so it can't contain your answer." },
 ];
 
@@ -69,7 +69,7 @@ export default function Landing() {
               Try a sample
             </Button>
           </div>
-          <p className="mt-5 text-sm text-ink-3">Single-variable algebra: linear equations, brackets, fractions and quadratics.</p>
+          <p className="mt-5 text-sm text-ink-3">One variable: equations, inequalities and derivatives (polynomial, trig, exp, log).</p>
         </div>
         <Sheet />
       </section>

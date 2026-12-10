@@ -43,6 +43,23 @@ SAMPLES = [
         "lines": ["(x - 2)^2 = 9", "x - 2 = 3", "x = 5"],
         "expect": {"first_error": 1, "misconception": "SQRT_LOST_NEG_ROOT"},
     },
+    # Added for AI OpenBuild (appended so the three sheets above render identically).
+    {
+        "id": "product-rule",
+        "title": "Derivative · product rule",
+        "font": "Kalam-Regular.ttf",
+        "problem": "Differentiate  y = x^2 sin x",
+        "lines": ["y = x^2 sin x", "dy/dx = 2x cos x"],
+        "expect": {"first_error": 1, "misconception": "DERIV_PRODUCT_AS_PRODUCT"},
+    },
+    {
+        "id": "inequality-flip",
+        "title": "Inequality · negative divide",
+        "font": "Caveat.ttf",
+        "problem": "Solve  5 - 3x > 11",
+        "lines": ["5 - 3x > 11", "-3x > 6", "x > -2"],
+        "expect": {"first_error": 2, "misconception": "INEQ_NO_FLIP"},
+    },
 ]
 
 

@@ -6,6 +6,7 @@ Model calls are monkeypatched (mocks only in tests); no test here calls the netw
 
 import json
 import re
+import sys
 from pathlib import Path
 
 import pytest
@@ -364,3 +365,27 @@ def test_problem_words_strip_only_the_instruction(raw, clean):
     from redline.verifier import clean_problem
 
     assert clean_problem(raw) == clean  # regression: "Solve x + 3 = 5" used to become "3 = 5"
+
+
+def test_photo_label_validator(tmp_path, monkeypatch):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "eval"))
+    import label_tool
+
+    monkeypatch.setattr(label_tool, "PHOTOS", tmp_path)
+    (tmp_path / "P01_w1.jpg").write_bytes(b"x")
+    good = {
+        "file": "P01_w1.jpg",
+        "problem_id": "P01",
+        "problem": "Solve 5 - 2(x - 3) = 1",
+        "lines": ["5 - 2(x - 3) = 1", "5 - 2x - 6 = 1", "x = -1"],
+        "first_error": 1,
+        "misconception": "NEG_DIST_FIRST_ONLY",
+        "writer": "w1",
+        "checked": True,
+    }
+    assert label_tool.errors([good]) == []
+    assert any("engine puts" in e for e in label_tool.errors([good | {"first_error": 2}]))
+    assert any("not found" in e for e in label_tool.errors([good | {"file": "nope.jpg"}]))
+    assert any("unknown misconception" in e for e in label_tool.errors([good | {"misconception": "MADE_UP"}]))
+    assert any("'checked'" in e for e in label_tool.errors([{k: v for k, v in good.items() if k != "checked"}]))
+    assert label_tool.errors([good | {"lines": ["???"], "checked": False}]) == []  # drafts aren't engine-checked

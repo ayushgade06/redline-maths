@@ -118,7 +118,7 @@ def detect_variable(lines: list[str]) -> str:
         letters |= _letters(normalize(line))
     if len(letters) > 1:
         raise ParseError(
-            f"Redline checks single-variable algebra; found {', '.join(sorted(letters))}.",
+            f"Redline checks single-variable work; found {', '.join(sorted(letters))}.",
             "unsupported_scope",
         )
     return letters.pop() if letters else "x"

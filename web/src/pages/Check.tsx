@@ -108,8 +108,8 @@ export default function Check() {
         setStage("review");
       } catch (e) {
         const err = e as ApiError;
-        if (err.code === "ai_unavailable") setAiDown(true);
-        if (sample && (err.code === "ai_unavailable" || err.code === "ai_bad_output" || err.code === "network" || err.code === "rate_limited")) {
+        if (err.code === "ai_unavailable" || err.code === "quota_exhausted") setAiDown(true);
+        if (sample && (err.code === "ai_unavailable" || err.code === "quota_exhausted" || err.code === "ai_bad_output" || err.code === "network" || err.code === "rate_limited")) {
           // Honest fallback: use the sample's typed lines, and say so.
           setLines(toLines(sample.lines));
           setProblem(sample.problem.replace(/^Solve\s+/, ""));
@@ -121,7 +121,7 @@ export default function Check() {
         setImage(null);
         URL.revokeObjectURL(prepared.url);
         setStage("capture");
-        if (err.code === "ai_unavailable") setMode("type");
+        if (err.code === "ai_unavailable" || err.code === "quota_exhausted") setMode("type");
       }
     },
     [],
@@ -167,7 +167,9 @@ export default function Check() {
       {aiDown && stage !== "results" && (
         <div className="mt-4">
           <Banner tone="warn">
-            AI reading is unavailable right now. Redline can still check typed steps and give built-in hints.
+            {health?.ai === "quota_exhausted"
+              ? "Today's free AI reading budget is used up. Samples load their typed lines, and Redline still checks typed steps and gives built-in hints."
+              : "AI reading is unavailable right now. Redline can still check typed steps and give built-in hints."}
           </Banner>
         </div>
       )}
@@ -398,7 +400,9 @@ function Typed({ onSubmit, disabled }: { onSubmit: (problem: string, lines: stri
             placeholder={"5 - 2(x - 3) = 1\n5 - 2x - 6 = 1\n-2x - 1 = 1\n-2x = 2\nx = -1"}
             className="mt-1.5 w-full rounded-lg border border-ink/20 bg-sheet px-3 py-2.5 font-mono text-[15px] leading-7 placeholder:text-ink-3 focus:border-ink/50"
           />
-          <span className="mt-1 block text-xs text-ink-3">Use ^ for powers, sqrt() for roots, and "or" between answers.</span>
+          <span className="mt-1 block text-xs text-ink-3">
+            Use ^ for powers, sqrt() for roots, "or" between answers, and &lt; &gt; &lt;= &gt;= for inequalities. For a derivative, write y = … then dy/dx = ….
+          </span>
         </label>
         <div aria-label="Preview" className="quad min-h-48 rounded-lg border border-rule p-4">
           <p className="text-xs text-ink-3">Preview</p>
@@ -655,6 +659,7 @@ function Results(props: {
         {errLine && (
           <>
             <MisconceptionCard result={result} />
+            <WhyPanel result={result} lineNo={errIdx + 1} />
             <Hints
               key={`${errLine.id}:${errLine.ascii}:${result.misconception?.id}`}
               lines={lines}
@@ -681,7 +686,9 @@ function Verdict({ result, errIdx, total, extraneous }: { result: VerifyResult; 
             ? "Your final answer includes a value that doesn't solve the original equation."
             : result.lines[errIdx]?.status === "lost_solution"
               ? `Line ${errIdx + 1} loses a solution.`
-              : `Line ${errIdx + 1} doesn't follow from the line before it.`}
+              : result.task === "differentiate"
+                ? `Line ${errIdx + 1} isn't the derivative of the function.`
+                : `Line ${errIdx + 1} doesn't follow from the line before it.`}
         </h1>
         <p className="mt-2 text-ink-2">The math engine proved it; here's what likely happened and how to find it yourself.</p>
       </div>
@@ -693,7 +700,13 @@ function Verdict({ result, errIdx, total, extraneous }: { result: VerifyResult; 
           <Sparkles className="size-4" aria-hidden /> Verified
         </p>
         <h1 className="mt-1 font-display text-3xl font-semibold">All {total} steps verified.</h1>
-        <p className="mt-1 text-ink-2">Every line follows from the one before, and your answer solves the original equation.</p>
+        <p className="mt-1 text-ink-2">
+          {result.task === "differentiate"
+            ? "Every line equals the derivative of your function."
+            : result.task === "simplify"
+              ? "Every line equals the expression you started with."
+              : "Every line follows from the one before, and your answer solves the original problem."}
+        </p>
       </div>
     );
   return (
@@ -876,6 +889,63 @@ function MisconceptionCard({ result }: { result: VerifyResult }) {
         </p>
       )}
     </div>
+  );
+}
+
+// "Why this verdict?": the engine's own evidence in plain words. It never contains the answer:
+// a substituted value always comes from the learner's own (wrong) line.
+function WhyPanel({ result, lineNo }: { result: VerifyResult; lineNo: number }) {
+  const e = result.evidence;
+  const m = result.misconception;
+  if (!e && !m?.rule) return null;
+  const prev = lineNo - 1;
+  let proof: ReactNode = null;
+  if (e?.kind === "value")
+    proof = e.derivative ? (
+      <>Put x = {e.x} into both. The true derivative of line {prev} is {e.prev} there, but line {lineNo} gives {e.curr}. One value that disagrees is enough to prove they are different.</>
+    ) : (
+      <>Put x = {e.x} into both. Line {prev} gives {e.prev}, line {lineNo} gives {e.curr}. Equal expressions agree for every x, so these aren't equal.</>
+    );
+  else if (e?.kind === "substitute")
+    proof = (
+      <>Line {lineNo} is solved by x = {e.x}. Put x = {e.x} into line {prev}: the left side is {e.prev_lhs} and the right side is {e.prev_rhs}. They aren't equal, so line {lineNo} doesn't follow from line {prev}.</>
+    );
+  else if (e?.kind === "identity")
+    proof = (
+      <>Line {lineNo} is true for every x, but line {prev} isn't: at x = {e.x} its sides are {e.prev_lhs} and {e.prev_rhs}.</>
+    );
+  else if (e?.kind === "interval")
+    proof = (
+      <>Try x = {e.x}. It makes line {prev} {e.prev_true ? "true" : "false"} but line {lineNo} {e.curr_true ? "true" : "false"}, so the two lines don't describe the same set of numbers.</>
+    );
+  else if (e?.kind === "lost")
+    proof = <>Line {prev} has a solution that line {lineNo} no longer has. (Redline won't say which: that would be the answer.)</>;
+  else if (e?.kind === "no_solution") proof = <>Line {lineNo} has no solutions at all, but line {prev} does.</>;
+  return (
+    <details className="group rounded-2xl border border-rule bg-sheet p-5 open:pb-5">
+      <summary className="cursor-pointer select-none font-display text-lg font-semibold marker:text-ink-3">Why this verdict?</summary>
+      <div className="mt-3 space-y-3 text-[15px] leading-relaxed text-ink-2">
+        {proof && (
+          <p>
+            <span className="font-medium text-ink">Proof from the math engine. </span>
+            {proof}
+          </p>
+        )}
+        {m?.rule && (
+          <p>
+            <span className="font-medium text-ink">The mistake, as a rule. </span>
+            Redline applied the rewrite <span className="whitespace-nowrap rounded bg-paper px-1.5 py-0.5 font-mono text-sm">{m.rule}</span>
+            {m.focus ? (
+              <>
+                {" "}to <MathText ascii={m.focus} /> in line {prev}
+              </>
+            ) : null}{" "}
+            and got exactly your line {lineNo}. That's what makes the diagnosis verified.
+          </p>
+        )}
+        <p className="text-xs text-ink-3">Computed by SymPy and Redline's rules, not by the AI.</p>
+      </div>
+    </details>
   );
 }
 

@@ -15,6 +15,13 @@ describe("asciiToLatex", () => {
     ["x = 3 or x = -3", "x=3\\quad\\text{or}\\quad x=-3"],
     ["x = ±4", "x=\\pm 4"],
     ["2*3", "2\\cdot 3"],
+    ["y = x^2 sin(x)", "y=x^{2}\\sin (x)"],
+    ["dy/dx = 2x cos x", "\\frac{dy}{dx}=2x\\cos x"],
+    ["e^(2x)", "e^{2x}"],
+    ["exp(x)", "e^{x}"],
+    ["ln(x^2+1)", "\\ln (x^{2}+1)"],
+    ["-2x <= 6", "-2x\\le 6"],
+    ["x > -3", "x>-3"],
   ])("%s", (src, out) => expect(asciiToLatex(src)).toBe(out));
 
   it("never throws on junk", () => {

@@ -24,8 +24,19 @@ export type Misconception = {
   evidence: "verified" | "ai_hypothesis";
   rationale: string | null;
   focus: string | null;
+  /** The buggy rewrite in general letters, e.g. "−k(a − b) → −ka − kb" (verified diagnoses only). */
+  rule: string | null;
   practice: boolean;
 };
+
+/** Deterministic, answer-free proof for the first wrong line. */
+export type Evidence =
+  | { kind: "value"; x: string; prev: string; curr: string; derivative: boolean }
+  | { kind: "substitute" | "identity"; x: string; prev_lhs: string; prev_rhs: string }
+  | { kind: "interval"; x: string; prev_true: boolean; curr_true: boolean }
+  | { kind: "no_solution" | "lost" };
+
+export type Task = "solve" | "simplify" | "differentiate";
 
 export type VerifyResult = {
   variable: string;
@@ -33,6 +44,8 @@ export type VerifyResult = {
   first_error_id: string | null;
   final_correct: boolean | null;
   misconception: Misconception | null;
+  evidence: Evidence | null;
+  task: Task;
   scope_ok: boolean;
   offline: boolean;
 };
@@ -46,7 +59,7 @@ export type Hint = {
 };
 
 export type PracticeProblem = { template_id: string; params: Record<string, number>; prompt_ascii: string };
-export type Health = { status: string; version: string; model: string; ai: "ok" | "disabled"; db: "ok" | "disabled" | "error" };
+export type Health = { status: string; version: string; model: string; ai: "ok" | "disabled" | "quota_exhausted"; db: "ok" | "disabled" | "error" };
 export type ClassSummary = {
   name: string;
   total: number;
@@ -65,9 +78,10 @@ const FRIENDLY: Record<string, string> = {
   network: "Can't reach Redline right now. Check your connection and try again.",
   rate_limited: "That's a lot of checks in a minute — wait a moment and try again.",
   ai_unavailable: "Handwriting reading is unavailable right now. You can type your steps instead.",
+  quota_exhausted: "Today's free AI reading budget is used up. Try a sample or type your steps: checking and built-in hints still work.",
   ai_bad_output: "Couldn't read that photo. Try a clearer photo or type your steps.",
   image_invalid: "Use a JPG or PNG photo under 4 MB.",
-  unsupported_scope: "Redline checks single-variable algebra (one letter, like x).",
+  unsupported_scope: "Redline checks single-variable work (one letter, like x).",
   server: "Something went wrong on our side. Try again in a moment.",
 };
 
