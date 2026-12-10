@@ -4,11 +4,11 @@
 
 | Layer | Command | What it covers |
 |---|---|---|
-| Engine | `cd engine && pytest -q` | 226 tests: parser accept/reject (incl. injection strings), 16 correct solutions with zero false alarms, 33 seeded errors on the exact line, every misconception ≥ 3 positive cases + 6 negative cases, guard (12 leaks caught, 11 safe hints pass, all templates pass), API routes with recorded Claude fixtures, offline paths, rate limit |
+| Engine | `cd engine && pytest -q` | 432 tests: parser accept/reject (incl. injection strings and function names), correct solutions with zero false alarms (algebra, derivatives, inequalities), seeded errors on the exact line, every misconception ≥ 3 positive + ≥ 3 negative cases, bdiff = SymPy diff, answer-free witnesses, guard (leaks caught incl. derivatives and intervals, safe hints and the learner's own lines pass), API routes with recorded Claude fixtures, daily AI cap, the model-can't-change-a-verdict invariant, photo-label validator |
 | Live (opt-in) | `RUN_LIVE=1 pytest -q -k live` | real transcription of a sample sheet → verify → Hindi L3 hint |
-| Web | `cd web && npm test` | ASCII→LaTeX, image fit and box scaling, gate storage with broken localStorage, API error mapping, hint unlock order |
+| Web | `cd web && npm test` | 25 tests: ASCII→LaTeX (incl. functions, dy/dx, ≤ ≥), image fit and box scaling, gate storage with broken localStorage, API error mapping, hint unlock order |
 | Build | `npx tsc --noEmit && npx vite build`, `ruff check . && ruff format --check .` | types, bundle, lint |
-| Evaluation | `python eval/run.py` (+ `RUN_LIVE=1`) | see `eval/results.md` |
+| Evaluation | `python eval/run.py` (+ `RUN_LIVE=1`), `eval/baseline.py`, `eval/injection.py`, `eval/examples.py`, `eval/run.py --set photos` | see `eval/results.md` |
 | Security | CI greps `web/dist` for `sk-ant-` / `ANTHROPIC_API_KEY` | no key in the client bundle |
 
 ## Manual end-to-end script (run on production before recording)

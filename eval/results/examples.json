@@ -1,0 +1,216 @@
+{
+ "date": "2026-12-10",
+ "model": "claude-opus-5-5",
+ "examples": [
+  {
+   "sample": "web/public/samples/negative-bracket.jpg (font-rendered, not real handwriting)",
+   "transcription": {
+    "problem": "5 - 2(x - 3) = 1",
+    "lines": [
+     {
+      "ascii": "5 - 2(x - 3) = 1",
+      "confidence": "high"
+     },
+     {
+      "ascii": "5 - 2x - 6 = 1",
+      "confidence": "high"
+     },
+     {
+      "ascii": "-2x - 1 = 1",
+      "confidence": "high"
+     },
+     {
+      "ascii": "-2x = 2",
+      "confidence": "high"
+     },
+     {
+      "ascii": "x = -1",
+      "confidence": "high"
+     }
+    ]
+   },
+   "verdict": {
+    "task": "solve",
+    "first_error_line": 2,
+    "statuses": [
+     "start",
+     "invalid",
+     "valid",
+     "valid",
+     "valid"
+    ],
+    "evidence": {
+     "kind": "substitute",
+     "x": "-1",
+     "prev_lhs": "13",
+     "prev_rhs": "1"
+    },
+    "misconception": {
+     "id": "NEG_DIST_FIRST_ONLY",
+     "name": "Negative distributed to only the first term",
+     "evidence": "verified",
+     "rule": "−k(a − b) → −ka − kb",
+     "focus": "-2(x - 3)"
+    }
+   },
+   "hints": {
+    "level1_en": {
+     "text": "Nice work getting started on line 2. Take another look at how you expanded `-2(x - 3)` from line 1, especially the sign on the second term inside the bracket. What does `-2` times `-3` give?",
+     "source": "ai",
+     "guard": {
+      "passed": true,
+      "regenerated": false
+     }
+    },
+    "level2_en": {
+     "text": "Nice work spotting that line 2 needs the bracket expanded. Here's the key rule: when a negative number multiplies a bracket, it multiplies every term inside, signs included. So `-k(a - b) = -ka + kb`, because `-k` times `-b` gives `+kb`. Look again at how `-2` meets each term of `(x - 3)` in line 2, especially the second one.",
+     "source": "ai",
+     "guard": {
+      "passed": true,
+      "regenerated": false
+     }
+    },
+    "level1_hi": {
+     "text": "लाइन 2 को ध्यान से देखिए — खासकर जहाँ `-2(x - 3)` को खोला गया है। ब्रैकेट के अंदर दूसरे पद `-3` पर `-2` से गुणा करने पर क्या चिह्न आना चाहिए, एक बार फिर जाँचिए।",
+     "source": "ai",
+     "guard": {
+      "passed": true,
+      "regenerated": false
+     }
+    }
+   }
+  },
+  {
+   "sample": "web/public/samples/product-rule.jpg (font-rendered, not real handwriting)",
+   "transcription": {
+    "problem": "y = x^2 sin(x)",
+    "lines": [
+     {
+      "ascii": "y = x^2 sin(x)",
+      "confidence": "high"
+     },
+     {
+      "ascii": "dy/dx = 2x cos(x)",
+      "confidence": "high"
+     }
+    ]
+   },
+   "verdict": {
+    "task": "differentiate",
+    "first_error_line": 2,
+    "statuses": [
+     "start",
+     "invalid"
+    ],
+    "evidence": {
+     "kind": "value",
+     "x": "2",
+     "prev": "1.973",
+     "curr": "-1.665",
+     "derivative": true
+    },
+    "misconception": {
+     "id": "DERIV_PRODUCT_AS_PRODUCT",
+     "name": "Product rule: multiplied the two derivatives",
+     "evidence": "verified",
+     "rule": "d/dx (u·v) → u′·v′",
+     "focus": "x^2sin(x)"
+    }
+   },
+   "hints": {
+    "level1_en": {
+     "text": "Take another look at line 2. Your function in line 1, `x^2 sin(x)`, is two factors multiplied together. Check how you handled that product when you differentiated. Does `2x cos(x)` account for each factor the way it should?",
+     "source": "ai",
+     "guard": {
+      "passed": true,
+      "regenerated": false
+     }
+    },
+    "level2_en": {
+     "text": "In line 2, you differentiated each factor and multiplied the results. But the derivative of a product doesn't work that way. The product rule is `(u*v)' = u'*v + u*v'`. That's two terms: change one factor at a time while the other stays as it is. For example, `(a*b)'` becomes `a'*b + a*b'`, not `a'*b'`. Try naming your `u` and `v` from line 1 and building both terms.",
+     "source": "ai",
+     "guard": {
+      "passed": true,
+      "regenerated": false
+     }
+    },
+    "level1_hi": {
+     "text": "लाइन 2 को ध्यान से देखिए। लाइन 1 में `x^2 sin(x)` दो फ़ंक्शन का गुणनफल है। आपने हर हिस्से का अलग-अलग डेरिवेटिव लेकर उन्हें आपस में गुणा कर दिया है। क्या गुणनफल का डेरिवेटिव सचमुच ऐसे ही निकलता है?",
+     "source": "ai",
+     "guard": {
+      "passed": true,
+      "regenerated": false
+     }
+    }
+   }
+  },
+  {
+   "sample": "web/public/samples/inequality-flip.jpg (font-rendered, not real handwriting)",
+   "transcription": {
+    "problem": "5 - 3x > 11",
+    "lines": [
+     {
+      "ascii": "5 - 3x > 11",
+      "confidence": "high"
+     },
+     {
+      "ascii": "-3x > 6",
+      "confidence": "high"
+     },
+     {
+      "ascii": "x > -2",
+      "confidence": "high"
+     }
+    ]
+   },
+   "verdict": {
+    "task": "solve",
+    "first_error_line": 3,
+    "statuses": [
+     "start",
+     "valid",
+     "invalid"
+    ],
+    "evidence": {
+     "kind": "interval",
+     "x": "2",
+     "prev_true": false,
+     "curr_true": true
+    },
+    "misconception": {
+     "id": "INEQ_NO_FLIP",
+     "name": "Didn't flip the inequality sign",
+     "evidence": "verified",
+     "rule": "−ka < c → a < −c/k",
+     "focus": "-3x"
+    }
+   },
+   "hints": {
+    "level1_en": {
+     "text": "Take a look at line 3. Going from `-3x > 6` to line 3, check what you divided both sides by, then look closely at the inequality sign. Is it pointing the right way?",
+     "source": "ai",
+     "guard": {
+      "passed": true,
+      "regenerated": false
+     }
+    },
+    "level2_en": {
+     "text": "Nice work isolating `x` in line 3! One rule to check: when you multiply or divide both sides of an inequality by a negative number, the direction reverses. For example, if `a < b`, then `-a > -b`. Likewise, from `-k*y > m` (with `k > 0`), dividing by `-k` gives `y < m/(-k)`. Look at what you divided by going from line 2 to line 3, and check your sign's direction.",
+     "source": "ai",
+     "guard": {
+      "passed": true,
+      "regenerated": false
+     }
+    },
+    "level1_hi": {
+     "text": "लाइन 3 को फिर से देखिए: लाइन 2 में `-3x` से `x` तक पहुँचने के लिए आपने किस संख्या से भाग दिया? उस संख्या के चिह्न पर ध्यान दीजिए, और फिर देखिए कि `>` के साथ क्या होना चाहिए।",
+     "source": "ai",
+     "guard": {
+      "passed": true,
+      "regenerated": false
+     }
+    }
+   }
+  }
+ ]
+}

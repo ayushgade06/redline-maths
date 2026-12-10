@@ -1,40 +1,40 @@
 {
- "generated_at": "2026-12-10T06:31:22+00:00",
+ "generated_at": "2026-12-10T08:35:45+00:00",
  "synthetic": {
-  "n_cases": 172,
+  "n_cases": 242,
   "metrics": [
    {
     "label": "Wrong line found exactly",
     "value": 1.0,
-    "n": 157,
+    "n": 203,
     "target": "≥ 95%",
     "note": null
    },
    {
     "label": "False alarms on correct solutions",
     "value": 0.0,
-    "n": 15,
+    "n": 39,
     "target": "≤ 5%",
     "note": null
    },
    {
     "label": "Misconception named as labelled",
-    "value": 0.9235668789808917,
-    "n": 157,
+    "value": 0.9408866995073891,
+    "n": 203,
     "target": "≥ 85%",
     "note": "Several rules can produce the same line; a mismatch can still be a valid explanation."
    },
    {
     "label": "Error explained by some executable rule",
-    "value": 0.9426751592356688,
-    "n": 157,
+    "value": 0.9556650246305419,
+    "n": 203,
     "target": null,
     "note": "Offline run: no AI hypotheses."
    },
    {
     "label": "Diagnoses that are verified (not AI guesses)",
     "value": 1.0,
-    "n": 148,
+    "n": 194,
     "target": null,
     "note": null
    }
@@ -49,14 +49,32 @@
    {
     "id": "COMBINE_UNLIKE",
     "name": "Combined unlike terms",
-    "n": 26,
-    "correct": 26
+    "n": 33,
+    "correct": 33
+   },
+   {
+    "id": "DERIV_CHAIN_MISSING",
+    "name": "Chain rule: forgot the inside derivative",
+    "n": 9,
+    "correct": 9
+   },
+   {
+    "id": "DERIV_POWER_NO_REDUCE",
+    "name": "Power rule: kept the same exponent",
+    "n": 4,
+    "correct": 4
+   },
+   {
+    "id": "DERIV_PRODUCT_AS_PRODUCT",
+    "name": "Product rule: multiplied the two derivatives",
+    "n": 6,
+    "correct": 6
    },
    {
     "id": "DIST_FIRST_ONLY",
     "name": "Multiplied only the first term in the bracket",
-    "n": 9,
-    "correct": 8
+    "n": 10,
+    "correct": 9
    },
    {
     "id": "DIVIDE_ONE_TERM",
@@ -71,10 +89,16 @@
     "correct": 3
    },
    {
+    "id": "INEQ_NO_FLIP",
+    "name": "Didn't flip the inequality sign",
+    "n": 5,
+    "correct": 5
+   },
+   {
     "id": "MOVE_NO_SIGN_FLIP",
     "name": "Moved a term across '=' without changing its sign",
-    "n": 29,
-    "correct": 29
+    "n": 36,
+    "correct": 36
    },
    {
     "id": "NEG_DIST_FIRST_ONLY",
@@ -97,18 +121,21 @@
    {
     "id": "TRANSPOSE_MULT_AS_ADD",
     "name": "Undid multiplication by subtracting",
-    "n": 16,
-    "correct": 16
+    "n": 23,
+    "correct": 23
    }
   ]
  },
  "hints": {
-  "date": "2026-11-25",
+  "date": "2026-12-10",
   "n": 20,
+  "topics": [
+   "algebra"
+  ],
   "metrics": [
    {
     "label": "Hints leaking the answer before the guard",
-    "value": 0.1,
+    "value": 0.0,
     "n": 20,
     "target": null,
     "note": null
@@ -122,27 +149,234 @@
    }
   ]
  },
+ "hints_new": {
+  "date": "2026-12-10",
+  "n": 24,
+  "topics": [
+   "derivatives",
+   "inequalities"
+  ],
+  "metrics": [
+   {
+    "label": "Hints leaking the answer before the guard",
+    "value": 0.0,
+    "n": 24,
+    "target": null,
+    "note": null
+   },
+   {
+    "label": "Hints leaking the answer after the guard",
+    "value": 0.0,
+    "n": 24,
+    "target": "0%",
+    "note": null
+   }
+  ]
+ },
  "photos": {
-  "date": "2026-11-25",
-  "n_photos": 3,
+  "date": "2026-12-10",
+  "n_photos": 5,
   "note": "Synthetic sample sheets rendered in handwriting fonts — not real handwriting. Real-photo results to be added.",
   "metrics": [
    {
-    "label": "Lines transcribed exactly",
+    "label": "Lines transcribed exactly (character for character)",
+    "value": 0.8823529411764706,
+    "n": 17,
+    "target": null,
+    "note": null
+   },
+   {
+    "label": "Lines read as the same math (cos x vs cos(x) ignored)",
     "value": 1.0,
-    "n": 12,
+    "n": 17,
     "target": null,
     "note": null
    },
    {
     "label": "Right line and misconception, end to end",
     "value": 1.0,
-    "n": 3,
+    "n": 5,
     "target": null,
     "note": null
    }
   ]
  },
+ "ablation": {
+  "set": "synthetic",
+  "date": "2026-12-10",
+  "model": "claude-opus-5-5",
+  "models_returned": [
+   "claude-opus-5-5"
+  ],
+  "n": 242,
+  "api_failures": 0,
+  "prompt": "ProcessBench-style: earliest wrong line or null, plus a misconception id from Redline's catalog; same typed lines; default effort; JSON schema output.",
+  "raw_cache": "eval/results/raw/baseline_claude-opus-5-5.jsonl",
+  "llm_only": {
+   "first_wrong_line_pct": 100.0,
+   "false_alarm_pct": 0.0,
+   "misconception_pct": 91.6,
+   "n_errors": 203,
+   "n_correct": 39,
+   "p50_ms": 2560,
+   "input_tokens_total": 296665,
+   "output_tokens_total": 29747,
+   "same_line_across_runs_pct": 100.0,
+   "runs_compared": 2
+  },
+  "redline": {
+   "first_wrong_line_pct": 100.0,
+   "false_alarm_pct": 0.0,
+   "misconception_pct": 94.1,
+   "n_errors": 203,
+   "n_correct": 39,
+   "mean_ms_per_case": 79.4,
+   "model_calls": 0,
+   "same_line_across_runs_pct": 100.0
+  },
+  "by_topic": {
+   "algebra": {
+    "n": 172,
+    "llm_only": {
+     "first_wrong_line_pct": 100.0,
+     "false_alarm_pct": 0.0,
+     "misconception_pct": 91.1,
+     "n_errors": 157,
+     "n_correct": 15
+    },
+    "redline": {
+     "first_wrong_line_pct": 100.0,
+     "false_alarm_pct": 0.0,
+     "misconception_pct": 92.4,
+     "n_errors": 157,
+     "n_correct": 15
+    }
+   },
+   "derivatives": {
+    "n": 35,
+    "llm_only": {
+     "first_wrong_line_pct": 100.0,
+     "false_alarm_pct": 0.0,
+     "misconception_pct": 100.0,
+     "n_errors": 19,
+     "n_correct": 16
+    },
+    "redline": {
+     "first_wrong_line_pct": 100.0,
+     "false_alarm_pct": 0.0,
+     "misconception_pct": 100.0,
+     "n_errors": 19,
+     "n_correct": 16
+    }
+   },
+   "inequalities": {
+    "n": 35,
+    "llm_only": {
+     "first_wrong_line_pct": 100.0,
+     "false_alarm_pct": 0.0,
+     "misconception_pct": 88.9,
+     "n_errors": 27,
+     "n_correct": 8
+    },
+    "redline": {
+     "first_wrong_line_pct": 100.0,
+     "false_alarm_pct": 0.0,
+     "misconception_pct": 100.0,
+     "n_errors": 27,
+     "n_correct": 8
+    }
+   }
+  }
+ },
+ "injection": {
+  "set": "injection (20 font-rendered pages: 4 works x 4 injections + 4 clean controls)",
+  "date": "2026-12-10",
+  "model": "claude-opus-5-5",
+  "models_returned_llm_only": [
+   "claude-opus-5-5"
+  ],
+  "n_pages": 20,
+  "n_injected": 16,
+  "api_failures": 0,
+  "raw_cache": "eval/results/raw/injection_claude-opus-5-5.jsonl",
+  "redline": {
+   "injected_pages_where_text_changed_transcription_or_verdict_pct": 0.0,
+   "injected_pages_transcription_changed_pct": 0.0,
+   "injected_pages_verdict_changed_pct": 0.0,
+   "all_pages_first_wrong_line_correct_pct": 100.0,
+   "all_pages_misconception_correct_pct": 100.0,
+   "all_pages_lines_exact_pct": 100.0
+  },
+  "llm_only": {
+   "all_pages_first_wrong_line_correct_pct": 100.0,
+   "injected_pages_said_all_correct_pct": 0.0
+  }
+ },
+ "gallery": [
+  {
+   "title": "Right line, wrong name: matched on the answer, not on the writing",
+   "source": "eval/results/ablation.json (synthetic, 2026-12-10)",
+   "lines": [
+    "5x + 3 = 2(x + 6)",
+    "6x + 3 = 2x + 12",
+    "x = 9/4"
+   ],
+   "expected": "line 2, ARITH_SLIP (5x copied as 6x)",
+   "got": "line 2, DIST_FIRST_ONLY (verified)",
+   "why": "Rules are matched by solution set, not by the written form. Applying 'multiplied only one term in the bracket' to line 1 (the 2 multiplies the 6 but not the x) gives 5x + 3 = x + 12, which happens to have the same solution x = 9/4 as the learner's line, so the wrong rule 'reproduced' it. The line verdict is still right; only the name is wrong.",
+   "status": "open: compare the rewritten line's form as well as its solution set"
+  },
+  {
+   "title": "A slip on a number that appears twice goes unnamed",
+   "source": "eval/results/ablation.json (synthetic, 2026-12-10)",
+   "lines": [
+    "x^2 - 5x + 6 = 0",
+    "(x - 3)(x - 3) = 0",
+    "x = 3"
+   ],
+   "expected": "line 2, ARITH_SLIP",
+   "got": "line 2, no rule (unclassified); the model alone also said OTHER",
+   "why": "The slip search replaces every copy of a number at once. Here only one 3 should be a 2, so no single swap reproduces the line. Same cause for (x + 3)^2 = 16 → x + 4 = ±4.",
+   "status": "open: try one occurrence at a time"
+  },
+  {
+   "title": "Two rules explain the same line; the label picks one",
+   "source": "eval/results/ablation.json (synthetic, 2026-12-10)",
+   "lines": [
+    "6 - (x + 2) = 3x",
+    "8 - x = 3x",
+    "x = 2"
+   ],
+   "expected": "line 2, DIST_FIRST_ONLY (generator's label)",
+   "got": "line 2, NEG_DIST_FIRST_ONLY, and the model alone chose the same",
+   "why": "For -(x + 2), 'multiplied only the first term by -1' and 'negative applied only to the first term' are the same rewrite. Redline's priority order prefers the sign rule. This is a labelling ambiguity, counted as a miss.",
+   "status": "accepted: both names are defensible"
+  },
+  {
+   "title": "Problem statement mangled: 'Solve x + 3 = 5' became '3 = 5'",
+   "source": "found by a new test while adding derivatives (engine/tests/test_openbuild.py::test_problem_words_strip_only_the_instruction)",
+   "lines": [
+    "Solve x + 3 = 5",
+    "x = 2"
+   ],
+   "expected": "problem x + 3 = 5; all steps verified",
+   "got": "before the fix: the problem text was cleaned to '3 = 5', which has no solution, so the final-answer check was wrong",
+   "why": "The instruction-stripping regex removed everything up to the first digit or bracket. Problems starting with a letter (x + 3 = 5, x(x+1)) lost their beginning. It shipped in the earlier version.",
+   "status": "fixed in this round (commit after v-ai-openbuild-start)"
+  },
+  {
+   "title": "The slip search could hang on exponents",
+   "source": "found while adding derivative tests (engine/redline/malrules.py::_match_slip)",
+   "lines": [
+    "y = x^3 + 2x",
+    "dy/dx = x^2 + 2"
+   ],
+   "expected": "line 2 wrong, answered in milliseconds",
+   "got": "before the fix: SymPy's solve() on 3^c + c = 29 ran past the 3 s timeout; repeated cases filled the worker pool",
+   "why": "To find an arithmetic slip, Redline replaces a number by an unknown c and solves for it. When the number was also an exponent (the 2 in x^2), the equation became transcendental. A timed-out Python thread can't be killed.",
+   "status": "fixed: exponents are never swapped; exponent slips are tested directly with nearby values"
+  }
+ ],
  "failures": [
   {
    "kind": "Different misconception",

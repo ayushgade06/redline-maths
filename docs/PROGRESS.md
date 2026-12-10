@@ -37,3 +37,101 @@ Status against the milestones in the project plan (§19; the plan itself is kept
 - Rate limiting is per instance (in-memory).
 - Render free tier sleeps when idle: warm the site before demos.
 - Test suite takes ~10 s; most of it is SymPy work.
+
+---
+
+# AI OpenBuild (Dec 10, 2026)
+
+Work for AI OpenBuild starts at the annotated tag `v-ai-openbuild-start` (commit `ad9100e`, pushed). Everything after it is listed in `git log v-ai-openbuild-start..HEAD`.
+
+## Baseline before any change (2026-12-10, at the tag)
+
+| Check | Result |
+|---|---|
+| `pytest -q` | 227 passed, 1 skipped |
+| `ruff check . && ruff format --check .` | clean |
+| `npm test` (vitest) | 18 passed |
+| `tsc --noEmit`, `vite build` | OK; no key in the bundle |
+| `eval/run.py` (synthetic, 157 errors / 15 correct) | wrong line 100%, false alarms 0%, named 91.7%, explained 93.6%, verified 100% |
+| Live hints (2026-11-25 run) | 10% leaked before the guard → 0% after (n=20) |
+| Live sample sheets | 3/3 end to end, lines 100% exact |
+| https://redline-maths.vercel.app | HTTP 200, **but it served the older `redline` app** (a different Vercel project held the alias). Fixed by deploying this repo and moving the alias. |
+
+## Done
+
+| Tier | Item | Result / where |
+|---|---|---|
+| 0 | Checks, tag, port plan | above; `docs/PORT_PLAN.md` |
+| 1.1 | LLM alone vs Redline | `eval/baseline.py` → `eval/results/ablation.json`, raw outputs in `eval/results/raw/` (2 runs) |
+| 1.2 | Prompt injection | `eval/injection.py` → `eval/results/injection.json` (20 pages, 16 injected) |
+| 1.3 | Derivatives | power/product/quotient/chain; poly/trig/exp/log; `task="differentiate"` (auto-detected from `dy/dx =`, `y' =`, `d/dx`; old requests unchanged); 3 rules (`DERIV_CHAIN_MISSING`, `DERIV_PRODUCT_AS_PRODUCT`, `DERIV_POWER_NO_REDUCE`) with ≥ 3 positive and 3 negative tests each; 20 hostile-input tests for the wider parser; product-rule sample sheet |
+| 1.4 | How it works + README | ablation table, injection result, failure gallery (`eval/failure_gallery.json`, 5 real cases), "What Redline can't do" |
+| 1.5 | Hardening | `DAILY_AI_CAP` (Postgres-backed daily counter, 429 `quota_exhausted` with `Retry-After`; UI falls back to samples and typed steps); `.github/workflows/keep-warm.yml` (every 10 min, Dec 11–17) |
+| 2.1 | Inequalities | relational parsing, interval solution sets, `INEQ_NO_FLIP` (5 positive, negatives), guard treats intervals as answers, +11 fixtures (7 correct, 4 with the error), inequality sample sheet, `≤ ≥` rendering |
+| 2.2 | "Why this verdict?" | answer-free witness from the engine plus the rule's before→after |
+| 2.3 | Real-handwriting tooling | `eval/photos/sheet.pdf` (12 problems), `labels.json` schema + validator, `eval/label_tool.py`, `eval/run.py --set photos`. **No photos yet: [YOU]** |
+| 3 | Docs | README AI OpenBuild section, `AI_DISCLOSURE.md`, `docs/SUBMISSION_AI_OPENBUILD.md`, `docs/VIDEO_BRIEF.md`, screenshots |
+| — | Invariant test | `test_model_output_never_changes_a_verdict` (adversarial model output in every AI call; verdict fields identical) and `test_verdict_modules_never_import_the_model` |
+
+## Numbers (all 2026-12-10, model `claude-opus-5-5`)
+
+| Measure | Result | n | Source |
+|---|---:|---:|---|
+| Synthetic: wrong line found exactly | 100% | 203 | `eval/results.md` |
+| Synthetic: false alarms on correct solutions | 0% | 39 | same |
+| Synthetic: misconception named as labelled | 94.1% (was 91.7% on the old 157-case set) | 203 | same |
+| Synthetic: derivatives / inequalities named | 100% / 100% | 19 / 27 | `eval/results/ablation.json` |
+| Ablation, first wrong line: LLM alone vs Redline | 100% vs 100% | 203 | `eval/results/ablation.json` |
+| Ablation, false alarms: LLM alone vs Redline | 0% vs 0% | 39 | same |
+| Ablation, misconception: LLM alone vs Redline | 91.6% vs 94.1% | 203 | same |
+| Ablation, same first line on a repeat run (LLM alone) | 100% | 242 × 2 runs | same |
+| Time per check: LLM alone (median) vs Redline (mean, no model call) | 2560 ms vs 79 ms | 242 | same |
+| Injected pages where on-paper text changed Redline's reading or verdict | 0% | 16 | `eval/results/injection.json` |
+| Injection set: Redline right line + misconception / LLM alone right line | 100% / 100% | 20 | same |
+| Hint leaks before → after guard, algebra (live) | 0% → 0% (earlier runs today: 10% → 0%) | 20 | `web/public/eval.json` |
+| Hint leaks before → after guard, derivatives + inequalities (live) | 0% → 0% (before the quoting fix: 8.3% → 0%) | 24 | same |
+| Sample sheets: lines read as the same math / character-exact | 100% / 88.2% (`sin x` read as `sin(x)`) | 17 lines | same |
+| Sample sheets: right line + misconception end to end | 5/5 | 5 | same |
+| Real handwriting | not measured | 0 | [YOU] |
+| Tests | pytest 432 passed, 1 skipped; vitest 25 | — | CI |
+
+Pre-guard leak rates swing between runs on 20-hint samples (0–12.5% today); the after-guard rate has been 0% on every run.
+
+## Bugs found and fixed along the way
+
+- `clean_problem` turned "Solve x + 3 = 5" into "3 = 5" (shipped in the earlier version). Regression test added.
+- The arithmetic-slip search could hang on exponents (`solve(3^c + c = 29)`); exponents are now tested directly.
+- An equation followed by an inequality was reported as a wrong final answer; final-answer checks now require the same kind of line.
+- Hints for inequalities nearly always fell back to the built-in text: the guard treated quoting the learner's own previous line (`-3x > 6`) as a leak, because it has the answer's solution set. Lines written before the error may now be quoted; later lines and the answer are still blocked (2 tests).
+- The live eval counted failed API calls as wrong answers (one run showed 0% on sheets during an API hiccup). A section with API failures now keeps the previous measurement and says so.
+
+## Deviations
+
+| Decision | Why |
+|---|---|
+| New table `ai_usage(day, calls)` | A per-instance counter can't enforce a daily cap on serverless. Created by the existing `schema.sql` bootstrap. |
+| No new dependencies | Everything uses SymPy, Pillow, FastAPI and the Anthropic SDK already in the repo. |
+| Injection pages copied from the author's `redline` repo | Same author; relabelled for this engine (0-based lines, this catalog's ids), each label checked by running the engine. |
+| Live hint-leak test split in two | The original 20-hint algebra sample is kept as-is for comparison; derivatives and inequalities get their own 24-hint sample, round-robin over their rules. |
+| Leak definition for the guard | Quoting a line the learner wrote before the error is no longer counted as a leak (see bugs above). The pre-guard leak rate is measured with the same definition. |
+| Harder "stress" sets from `redline` not ported | Both engines already score 100% on typed line-finding; time went to new topics. |
+| Moved the `redline-maths.vercel.app` alias | It pointed at the older `redline` project. |
+
+## Known issues
+
+- Real handwriting not measured. Sample sheets and injection pages are font-rendered.
+- Misconception labels in the synthetic set come from the same rule family Redline executes, which favours Redline on naming.
+- Built-in (fallback) hints are English only, even when Hindi or Marathi is selected.
+- Two rules can explain the same line; the name follows a fixed priority (failure gallery).
+- Trig/exp equations and chained inequalities are refused.
+- Rate limiting is still per instance (the AI cap is global).
+
+## [YOU] tasks (only the author can do these)
+
+1. Photograph real handwriting with `eval/photos/sheet.pdf`, label with `eval/label_tool.py`, run `python eval/run.py --set photos`, and publish what it measures.
+2. Optional user study: nobody has used Redline but the author. Don't claim one unless you run it.
+3. Record and narrate the video (`docs/VIDEO_BRIEF.md`), upload it with captions, and add the link to the README.
+4. Fill the **[YOU]** parts of `docs/SUBMISSION_AI_OPENBUILD.md` and `AI_DISCLOSURE.md` (what you personally did).
+5. Test step 12 of `docs/TESTING.md` on a real phone camera.
+6. Optionally set `DAILY_AI_CAP` in Vercel (e.g. 400) to bound spend during judging.
+7. Submit on Devpost before Dec 11, 10:15 IST.
