@@ -2,8 +2,8 @@
 
 This is the security boundary. SymPy's parse_expr() calls eval() internally, so
 nothing reaches it until the string has passed a strict character whitelist and
-complexity caps. Only digits, one single-letter variable, + - * / ^ ( ) = , . and
-the words `sqrt` / `or` survive.
+complexity caps. Only digits, one single-letter variable, + - * / ^ ( ) = < > , . and
+the words `sqrt sin cos tan exp ln log or` survive (the functions only for derivatives).
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from sympy import Add, Float, Integer, Mul, Pow, Rational, Symbol, nan, sqrt, zoo
+from sympy import Add, Float, Integer, Mul, Pow, Rational, Symbol, cos, exp, log, nan, sin, sqrt, tan, zoo
 from sympy.parsing.sympy_parser import (
     convert_xor,
     implicit_multiplication_application,
@@ -31,13 +31,24 @@ _GLOBALS = {
     "Float": Float,
     "Symbol": Symbol,
     "sqrt": sqrt,
+    "sin": sin,
+    "cos": cos,
+    "tan": tan,
+    "exp": exp,
+    "log": log,
+    "ln": log,
     "Add": Add,
     "Mul": Mul,
     "Pow": Pow,
     "__builtins__": {},
 }
-_ALLOWED = re.compile(r"^[0-9a-z+\-*/^().=, ]+$")
-_WORDS = re.compile(r"sqrt|\bor\b")
+_ALLOWED = re.compile(r"^[0-9a-z+\-*/^().=<>, ]+$")
+FUNCS = ("sqrt", "sin", "cos", "tan", "exp", "ln", "log")
+_WORDS = re.compile(r"sqrt|sin|cos|tan|exp|ln|log|\bor\b")
+_REL = re.compile(r"(<=|>=|<|>)")
+
+
+_FUNC_TYPES = (sin, cos, tan, exp, log)
 
 
 class ParseError(ValueError):
@@ -51,10 +62,11 @@ class ParseError(ValueError):
 
 @dataclass
 class ParsedLine:
-    kind: str  # "equation" | "expression"
+    kind: str  # "equation" | "inequality" | "expression"
     var: Symbol
-    raw: list  # unevaluated: [(lhs, rhs), ...] for equations, [expr] for expressions
+    raw: list  # unevaluated: [(lhs, rhs), ...] for equations/inequalities, [expr] for expressions
     text: str
+    rels: tuple = ()  # inequality operators, one per clause: "<", "<=", ">", ">="
 
     @property
     def eqs(self):
@@ -79,11 +91,18 @@ def normalize(text: str) -> str:
         "²": "^2",
         "³": "^3",
         "√": "sqrt",
+        "≤": "<=",
+        "≥": ">=",
+        "=<": "<=",
+        "=>": ">=",
         " ": " ",
         " ": " ",
     }.items():
         s = s.replace(a, b)
     s = re.sub(r"sqrt\s*(\d+|[a-z](?![a-z]))", r"sqrt(\1)", s)  # √16 -> sqrt(16)
+    s = re.sub(r"(?<![a-z])e\s*\^\s*\(", "exp(", s)  # e^(2x) -> exp(2x)
+    s = re.sub(r"(?<![a-z])e\s*\^\s*(-?\d*[a-z]?)(?![a-z(])", r"exp(\1)", s)  # e^x, e^-x, e^2x
+    s = re.sub(r"(?<=[0-9a-z)])(sqrt|sin|cos|tan|exp|ln|log)(?=[\s(])", r" \1", s)  # xsin(x) -> x sin(x)
     s = re.sub(r"\s+", " ", s)
     return s.strip()
 
@@ -195,7 +214,7 @@ def parse_line(text: str, var: str | None = None) -> ParsedLine:
     if _letters(s) - {var}:
         raise ParseError("Only one variable is supported.", "unsupported_scope")
     if re.search(r"[a-z]{2,}", _WORDS.sub(" ", s)):
-        raise ParseError("Only the function sqrt() is supported.")
+        raise ParseError(f"Only these functions are supported: {', '.join(FUNCS)}.")
     sym = Symbol(var, real=True)
     s = re.sub(r"\b0+(\d)", r"\1", _decimals_to_fractions(s))  # `007` is a Python SyntaxError
     clauses = [c.strip() for c in re.split(r"\bor\b|,", s) if c.strip()]
@@ -207,7 +226,16 @@ def parse_line(text: str, var: str | None = None) -> ParsedLine:
         clauses = [c if "=" in c else f"{var} = {c}" for c in clauses]
     raw = []
     kinds = set()
+    rels = []
     for c in clauses:
+        ineq = _REL.split(c)
+        if len(ineq) > 1:
+            if len(ineq) != 3 or "=" in ineq[0] + ineq[2]:
+                raise ParseError("An inequality step can contain only one <, >, <= or >=.")
+            kinds.add("inequality")
+            rels.append(ineq[1])
+            raw.append((_parse_side(ineq[0], sym), _parse_side(ineq[2], sym)))
+            continue
         parts = c.split("=")
         if len(parts) > 2:
             raise ParseError("A step can contain only one '='.")
@@ -218,5 +246,7 @@ def parse_line(text: str, var: str | None = None) -> ParsedLine:
             kinds.add("expression")
             raw.append(_parse_side(parts[0], sym))
     if len(kinds) > 1 or (kinds == {"expression"} and len(raw) > 1):
-        raise ParseError("Mixes equations and expressions in one line.")
-    return ParsedLine(kinds.pop(), sym, raw, text)
+        raise ParseError("Mixes equations, inequalities and expressions in one line.")
+    if kinds != {"expression"} and any(isinstance(n, _FUNC_TYPES) for side in raw for e in side for n in _walk(e)):
+        raise ParseError("sin, cos, tan, exp and log work in derivative problems, not in equations or inequalities.")
+    return ParsedLine(kinds.pop(), sym, raw, text, tuple(rels))

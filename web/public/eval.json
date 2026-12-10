@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-25T17:23:07+00:00",
+ "generated_at": "2026-12-10T06:31:22+00:00",
  "synthetic": {
   "n_cases": 172,
   "metrics": [
@@ -19,14 +19,14 @@
    },
    {
     "label": "Misconception named as labelled",
-    "value": 0.9171974522292994,
+    "value": 0.9235668789808917,
     "n": 157,
     "target": "≥ 85%",
     "note": "Several rules can produce the same line; a mismatch can still be a valid explanation."
    },
    {
     "label": "Error explained by some executable rule",
-    "value": 0.9363057324840764,
+    "value": 0.9426751592356688,
     "n": 157,
     "target": null,
     "note": "Offline run: no AI hypotheses."
@@ -34,7 +34,7 @@
    {
     "label": "Diagnoses that are verified (not AI guesses)",
     "value": 1.0,
-    "n": 147,
+    "n": 148,
     "target": null,
     "note": null
    }
@@ -44,7 +44,7 @@
     "id": "ARITH_SLIP",
     "name": "Arithmetic slip",
     "n": 43,
-    "correct": 32
+    "correct": 33
    },
    {
     "id": "COMBINE_UNLIKE",
@@ -248,7 +248,9 @@
    "kind": "Different misconception",
    "lines": [
     "x^2 = 4x",
-    "x^3 - 4x = 0"
+    "x^2 - 4x = 0",
+    "x(x - 5) = 0",
+    "x = 0 or x = 5"
    ],
    "expected": "ARITH_SLIP",
    "got": "unclassified"
@@ -256,10 +258,11 @@
   {
    "kind": "Different misconception",
    "lines": [
-    "x^2 = 4x",
-    "x^2 - 4x = 0",
-    "x(x - 5) = 0",
-    "x = 0 or x = 5"
+    "2x^2 - 18 = 0",
+    "2x^2 = 18",
+    "x^2 = 9",
+    "x = ±4",
+    "x = -4 or x = 4"
    ],
    "expected": "ARITH_SLIP",
    "got": "unclassified"

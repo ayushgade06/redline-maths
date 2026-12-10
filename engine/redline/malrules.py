@@ -12,10 +12,29 @@ import re
 from dataclasses import dataclass
 from itertools import islice
 
-from sympy import Add, Integer, Mul, Pow, S, Symbol, gcd, preorder_traversal, sign, solve, solveset, sqrt
+from sympy import (
+    Add,
+    Integer,
+    Mul,
+    Pow,
+    S,
+    Symbol,
+    cos,
+    diff,
+    exp,
+    gcd,
+    log,
+    preorder_traversal,
+    sign,
+    sin,
+    solve,
+    solveset,
+    sqrt,
+    tan,
+)
 
 from .safe_parse import ParsedLine
-from .verifier import _run, compare_sets, expr_equivalent, solution_set
+from .verifier import _run, compare_sets, expr_equivalent, is_derivative, solution_set
 
 MAX_CANDIDATES = 200
 
@@ -153,13 +172,14 @@ PRIORITY = [
 
 
 def _match_rewrite(prev: ParsedLine, curr: ParsedLine) -> Diagnosis | None:
-    gen = _equation_candidates(prev) if prev.kind == "equation" else _expression_candidates(prev)
+    sets = prev.kind in ("equation", "inequality")
+    gen = _equation_candidates(prev) if sets else _expression_candidates(prev)
     cands = sorted(islice(gen, MAX_CANDIDATES), key=lambda c: PRIORITY.index(c[0]))
-    target = solution_set(curr) if curr.kind == "equation" else None
+    target = solution_set(curr) if sets else None
     for rule, cand, node, corr in cands:
         try:
-            if curr.kind == "equation":
-                ok = compare_sets(solution_set(ParsedLine("equation", prev.var, cand, "")), target) == "equal"
+            if sets:
+                ok = compare_sets(solution_set(ParsedLine(prev.kind, prev.var, cand, "", prev.rels)), target) == "equal"
             else:
                 ok = expr_equivalent(cand.doit(), curr.expr, prev.var) is True
         except (TypeError, ValueError, NotImplementedError, ZeroDivisionError):
@@ -192,20 +212,24 @@ def _match_relation(prev: ParsedLine, curr: ParsedLine) -> Diagnosis | None:
 
 
 def _match_slip(prev: ParsedLine, curr: ParsedLine) -> Diagnosis | None:
+    if curr.kind == "inequality":
+        return None
     c = Symbol("c_slip")
     ints = sorted({abs(int(a)) for side in _sides(curr) for a in side.atoms(Integer) if a != 0})[:8]
     for v in ints:
-        swapped = [tuple(s.xreplace({Integer(v): c, Integer(-v): -c}) for s in cl) for cl in _clauses(curr)]
+        swapped = [tuple(_swap(s, v, c) for s in cl) for cl in _clauses(curr)]
         if curr.kind == "equation":
             sa = solution_set(prev)
             if not sa.is_FiniteSet or len(sa) == 0:
                 return None
             r = next(iter(sa))
             lhs, rhs = swapped[0]
-            sols = solve((lhs - rhs).doit().subs(curr.var, r), c)
+            target = (lhs - rhs).doit().subs(curr.var, r)
         else:
-            probe = Integer(3)
-            sols = solve((swapped[0][0] - prev.expr).doit().subs(curr.var, probe), c)
+            target = (swapped[0][0] - prev.expr).doit().subs(curr.var, Integer(3))
+        if not target.is_rational_function(c):
+            continue  # the number was an exponent: 3^c + c = 29 has no quick exact solve
+        sols = solve(target, c)
         for s in sols:
             if not (s.is_Integer and s != v and _slip_like(int(s), v)):
                 continue
@@ -216,7 +240,36 @@ def _match_slip(prev: ParsedLine, curr: ParsedLine) -> Diagnosis | None:
                 ok = expr_equivalent(fixed[0][0].doit(), prev.expr, curr.var) is True
             if ok:
                 return Diagnosis("ARITH_SLIP", "verified")
+    return _match_exponent_slip(prev, curr)
+
+
+def _match_exponent_slip(prev: ParsedLine, curr: ParsedLine) -> Diagnosis | None:
+    """A slip in an exponent (x^3 written for x^2): try the few nearby whole exponents directly."""
+    pows = [n for side in _sides(curr) for n in preorder_traversal(side) if isinstance(n, Pow) and n.exp.is_Integer and n.exp > 1]
+    for node in pows[:4]:
+        e = int(node.exp)
+        for s in (e - 1, e + 1, e - 2, e + 2):
+            if s < 1:
+                continue
+            fixed = [tuple(x.xreplace({node: Pow(node.base, s, evaluate=False)}) for x in cl) for cl in _clauses(curr)]
+            if curr.kind == "equation":
+                ok = compare_sets(solution_set(prev), solution_set(ParsedLine("equation", curr.var, fixed, ""))) == "equal"
+            else:
+                ok = expr_equivalent(fixed[0][0].doit(), prev.expr, curr.var) is True
+            if ok:
+                return Diagnosis("ARITH_SLIP", "verified")
     return None
+
+
+def _swap(e, v: int, c):
+    """Replace the number v by c everywhere except in exponents (x^2 stays a square)."""
+    if isinstance(e, Pow):
+        return Pow(_swap(e.base, v, c), e.exp, evaluate=False)
+    if e in (Integer(v), Integer(-v)):
+        return c if e == v else -c
+    if not e.args:
+        return e
+    return e.func(*[_swap(a, v, c) for a in e.args], evaluate=False)
 
 
 def _slip_like(right: int, written: int) -> bool:
@@ -236,12 +289,127 @@ def _sides(pl: ParsedLine):
         yield from cl
 
 
+# ---------- inequalities ----------
+
+_FLIP = {"<": ">", ">": "<", "<=": ">=", ">=": "<="}
+
+
+def _linear_coeff(e, var):
+    try:
+        p = e.as_poly(var)
+    except Exception:  # noqa: BLE001 - not a polynomial
+        return None
+    if p is None or p.degree() != 1:
+        return None
+    return p.coeff_monomial(var)
+
+
+def _match_ineq_flip(prev: ParsedLine, curr: ParsedLine) -> Diagnosis | None:
+    """INEQ_NO_FLIP: both sides multiplied/divided by a negative number, sign kept.
+
+    Proof: the variable's coefficient changed sign (so a negative factor was applied)
+    while the inequality kept its direction, and flipping the learner's sign gives back
+    exactly the previous line's solution set.
+    """
+    if prev.kind != "inequality" or curr.kind != "inequality" or len(prev.raw) != 1 or len(curr.raw) != 1:
+        return None
+    (pl, pr), (cl, cr) = prev.eqs[0], curr.eqs[0]
+    a, b = _linear_coeff(pl - pr, prev.var), _linear_coeff(cl - cr, curr.var)
+    if a is None or b is None or not (a * b).is_negative:
+        return None
+    same_direction = (prev.rels[0] in "<=") == (curr.rels[0] in "<=") and prev.rels[0][0] == curr.rels[0][0]
+    if not same_direction:
+        return None
+    flipped = ParsedLine("inequality", curr.var, curr.raw, "", (_FLIP[curr.rels[0]],))
+    if compare_sets(solution_set(prev), solution_set(flipped)) == "equal":
+        return Diagnosis("INEQ_NO_FLIP", "verified", to_ascii(pl - pr if pr == 0 else pl))
+    return None
+
+
+# ---------- derivatives ----------
+
+DERIV_RULES = ("DERIV_CHAIN_MISSING", "DERIV_PRODUCT_AS_PRODUCT", "DERIV_POWER_NO_REDUCE")
+_OUTER = {sin: lambda a: cos(a), cos: lambda a: -sin(a), tan: lambda a: 1 + tan(a) ** 2, exp: exp, log: lambda a: 1 / a}
+
+
+def bdiff(e, x, bug: str | None = None):
+    """d/dx of e by the textbook rules, with `bug` applied wherever its rule is used.
+
+    bug=None is the correct derivative (tested against SymPy's diff). The buggy versions
+    are the misconceptions, executed: a learner line equal to bdiff(f, x, bug) is
+    reproduced exactly by that mistake.
+    """
+    if not e.has(x):
+        return S.Zero
+    if e == x:
+        return S.One
+    if isinstance(e, Add):
+        return Add(*[bdiff(a, x, bug) for a in e.args])
+    if isinstance(e, Mul):
+        c, rest = e.as_independent(x, as_Add=False)
+        if c != 1:
+            return c * bdiff(rest, x, bug)
+        fs = Mul.make_args(rest)
+        if len(fs) == 1:
+            return bdiff(fs[0], x, bug)
+        u, v = fs[0], Mul(*fs[1:])
+        if bug == "DERIV_PRODUCT_AS_PRODUCT":
+            return bdiff(u, x, bug) * bdiff(v, x, bug)
+        return bdiff(u, x, bug) * v + u * bdiff(v, x, bug)
+    inner = None
+    if isinstance(e, Pow) and not e.exp.has(x):
+        b, n = e.base, e.exp
+        outer = n * b**n if bug == "DERIV_POWER_NO_REDUCE" else n * b ** (n - 1)
+        inner = b
+    elif type(e) in _OUTER:
+        outer, inner = _OUTER[type(e)](e.args[0]), e.args[0]
+    if inner is None:
+        return diff(e, x)
+    return outer * (S.One if bug == "DERIV_CHAIN_MISSING" else bdiff(inner, x, bug))
+
+
+def _bug_focus(f, x, bug: str):
+    """The first part of f where the buggy rule acts (the learner's own writing)."""
+    for n in preorder_traversal(f):
+        if bug == "DERIV_CHAIN_MISSING" and (isinstance(n, Pow) or type(n) in _OUTER):
+            arg = n.base if isinstance(n, Pow) else n.args[0]
+            if arg.has(x) and arg != x and not (isinstance(n, Pow) and n.exp.has(x)):
+                return n
+        if bug == "DERIV_PRODUCT_AS_PRODUCT" and isinstance(n, Mul):
+            if sum(a.has(x) for a in Mul.make_args(n)) >= 2:
+                return n
+        if bug == "DERIV_POWER_NO_REDUCE" and isinstance(n, Pow) and n.base.has(x) and not n.exp.has(x):
+            return n
+    return None
+
+
+def _match_derivative(prev: ParsedLine, curr: ParsedLine) -> Diagnosis | None:
+    f, x = prev.raw[0].expr, prev.var
+    right = diff(f, x)
+    for bug in DERIV_RULES:
+        focus = _bug_focus(f, x, bug)
+        if focus is None:
+            continue
+        cand = bdiff(f, x, bug)
+        if expr_equivalent(cand, right, x) is True:
+            continue  # the rule doesn't change anything here
+        if expr_equivalent(cand, curr.expr, x) is True:
+            return Diagnosis(bug, "verified", to_ascii(focus), correct_fragment=right)
+    return None
+
+
 def diagnose(prev: ParsedLine, curr: ParsedLine) -> Diagnosis | None:
     """Deterministic diagnosis of an erroneous step, or None if no rule reproduces it."""
     if prev.kind != curr.kind:
         return None
 
     def _all():
+        if is_derivative(prev):
+            # ponytail: arithmetic-slip search calls solve(), which is slow on trig/exp; polynomials only.
+            slip_ok = prev.raw[0].expr.is_rational_function(prev.var) and curr.expr.is_rational_function(prev.var)
+            return _match_derivative(prev, curr) or (_match_slip(prev, curr) if slip_ok else None)
+        if prev.kind == "inequality":
+            return _match_ineq_flip(prev, curr) or _match_rewrite(prev, curr)
         return _match_relation(prev, curr) or _match_rewrite(prev, curr) or _match_slip(prev, curr)
 
     return _run(_all)

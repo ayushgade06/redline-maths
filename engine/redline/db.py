@@ -80,6 +80,42 @@ def summary(code: str, days: int = 14) -> tuple[int, list[tuple[str, int]]]:
     return sum(n for _, n in rows), [(m, n) for m, n in rows]
 
 
+# ponytail: per-instance fallback when the database is down; the cap is only global with DATABASE_URL.
+_local_usage: dict[str, int] = {}
+
+
+def take_ai_call(cap: int) -> bool:
+    """Count one model call against today's (UTC) global cap. False when the cap is reached."""
+    try:
+        with _conn() as c:
+            row = c.execute(
+                "insert into ai_usage (day, calls) values ((now() at time zone 'utc')::date, 1) "
+                "on conflict (day) do update set calls = ai_usage.calls + 1 where ai_usage.calls < %s "
+                "returning calls",
+                (cap,),
+            ).fetchone()
+        return row is not None and cap > 0
+    except Exception:  # noqa: BLE001 - never block a learner on a counter failure
+        import datetime
+
+        day = datetime.datetime.now(datetime.UTC).date().isoformat()
+        if _local_usage.get(day, 0) >= cap:
+            return False
+        _local_usage[day] = _local_usage.get(day, 0) + 1
+        return True
+
+
+def ai_calls_today() -> int | None:
+    try:
+        with _conn() as c:
+            row = c.execute("select calls from ai_usage where day = (now() at time zone 'utc')::date").fetchone()
+        return row[0] if row else 0
+    except Exception:  # noqa: BLE001
+        import datetime
+
+        return _local_usage.get(datetime.datetime.now(datetime.UTC).date().isoformat(), 0)
+
+
 def health() -> str:
     if not enabled():
         return "disabled"

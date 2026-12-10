@@ -31,5 +31,20 @@
   {"lines": ["4x = 28", "x = 24"], "first_error": 1, "status": "invalid", "misconception": "TRANSPOSE_MULT_AS_ADD"},
   {"lines": ["2(x-3) = 10", "2x - 6 = 10", "2x = 16", "x = 7"], "first_error": 3, "status": "invalid", "misconception": "ARITH_SLIP"},
   {"lines": ["sqrt(x+1) = x - 1", "x + 1 = x^2 - 2x + 1", "0 = x^2 - 3x", "x(x-3) = 0", "x = 0 or x = 3"], "first_error": 4, "status": "invalid", "misconception": "EXTRANEOUS_ROOT"},
-  {"lines": ["3(x+2) - 2(x-1)", "3x + 6 - 2x - 2", "x + 4"], "first_error": 1, "status": "invalid", "misconception": "NEG_DIST_FIRST_ONLY"}
+  {"lines": ["3(x+2) - 2(x-1)", "3x + 6 - 2x - 2", "x + 4"], "first_error": 1, "status": "invalid", "misconception": "NEG_DIST_FIRST_ONLY"},
+  {"lines": ["y = sin(3x^2)", "dy/dx = cos(3x^2)"], "first_error": 1, "status": "invalid", "misconception": "DERIV_CHAIN_MISSING"},
+  {"lines": ["y = (2x + 1)^5", "dy/dx = 5(2x + 1)^4"], "first_error": 1, "status": "invalid", "misconception": "DERIV_CHAIN_MISSING"},
+  {"lines": ["f(x) = e^(4x)", "f'(x) = e^(4x)"], "first_error": 1, "status": "invalid", "misconception": "DERIV_CHAIN_MISSING"},
+  {"lines": ["y = ln(x^2 + 1)", "dy/dx = 1/(x^2 + 1)"], "first_error": 1, "status": "invalid", "misconception": "DERIV_CHAIN_MISSING"},
+  {"lines": ["y = x^2 sin(x)", "dy/dx = 2x cos(x)"], "first_error": 1, "status": "invalid", "misconception": "DERIV_PRODUCT_AS_PRODUCT"},
+  {"lines": ["y = x e^x", "dy/dx = e^x"], "first_error": 1, "status": "invalid", "misconception": "DERIV_PRODUCT_AS_PRODUCT"},
+  {"lines": ["y = x^3 cos(x)", "dy/dx = -3x^2 sin(x)"], "first_error": 1, "status": "invalid", "misconception": "DERIV_PRODUCT_AS_PRODUCT"},
+  {"lines": ["y = (x + 1)(x - 2)", "dy/dx = 1"], "first_error": 1, "status": "invalid", "misconception": "DERIV_PRODUCT_AS_PRODUCT"},
+  {"lines": ["y = x^3 + 2x", "dy/dx = 3x^3 + 2"], "first_error": 1, "status": "invalid", "misconception": "DERIV_POWER_NO_REDUCE"},
+  {"lines": ["y = 4x^5", "dy/dx = 20x^5"], "first_error": 1, "status": "invalid", "misconception": "DERIV_POWER_NO_REDUCE"},
+  {"lines": ["f(x) = x^2 - 7x", "f'(x) = 2x^2 - 7"], "first_error": 1, "status": "invalid", "misconception": "DERIV_POWER_NO_REDUCE"},
+  {"lines": ["-2x < 6", "x < -3"], "first_error": 1, "status": "invalid", "misconception": "INEQ_NO_FLIP"},
+  {"lines": ["5 - 3x >= 11", "-3x >= 6", "x >= -2"], "first_error": 2, "status": "invalid", "misconception": "INEQ_NO_FLIP"},
+  {"lines": ["-x/4 > 2", "x > -8"], "first_error": 1, "status": "invalid", "misconception": "INEQ_NO_FLIP"},
+  {"lines": ["7 - x <= 3", "-x <= -4", "x <= 4"], "first_error": 2, "status": "invalid", "misconception": "INEQ_NO_FLIP"}
 ]

@@ -11,3 +11,8 @@ create table if not exists misconception_events (
   created_at       timestamptz not null default now()
 );
 create index if not exists idx_events_class_time on misconception_events (class_code, created_at desc);
+-- Global daily AI-call counter for DAILY_AI_CAP (counts only, no content). Added for AI OpenBuild.
+create table if not exists ai_usage (
+  day    date primary key,
+  calls  integer not null default 0
+);

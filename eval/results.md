@@ -1,6 +1,6 @@
 # Redline evaluation results
 
-Generated 2026-11-25T17:23:07+00:00 by `eval/run.py`. Numbers are as measured.
+Generated 2026-12-10T06:31:22+00:00 by `eval/run.py`. Numbers are as measured.
 
 ## Synthetic error set (172 solutions)
 
@@ -8,15 +8,15 @@ Generated 2026-11-25T17:23:07+00:00 by `eval/run.py`. Numbers are as measured.
 |---|---:|---:|---|
 | Wrong line found exactly | 100.0% | 157 | ≥ 95% |
 | False alarms on correct solutions | 0.0% | 15 | ≤ 5% |
-| Misconception named as labelled | 91.7% | 157 | ≥ 85% |
-| Error explained by some executable rule | 93.6% | 157 |  |
-| Diagnoses that are verified (not AI guesses) | 100.0% | 147 |  |
+| Misconception named as labelled | 92.4% | 157 | ≥ 85% |
+| Error explained by some executable rule | 94.3% | 157 |  |
+| Diagnoses that are verified (not AI guesses) | 100.0% | 148 |  |
 
 ### By misconception
 
 | Misconception | Named correctly | Cases |
 |---|---:|---:|
-| Arithmetic slip | 32 | 43 |
+| Arithmetic slip | 33 | 43 |
 | Combined unlike terms | 26 | 26 |
 | Multiplied only the first term in the bracket | 8 | 9 |
 | Divided only one term by a number | 24 | 25 |
@@ -55,5 +55,5 @@ Synthetic sample sheets rendered in handwriting fonts — not real handwriting. 
 - **Different misconception** — `(x + 3)^2 = 16 → x + 4 = ±4 → x = -8 or x = 0`: expected ARITH_SLIP, got unclassified
 - **Different misconception** — `x^2 - 5x + 6 = 0 → (x - 3)(x - 3) = 0 → x = 3`: expected ARITH_SLIP, got unclassified
 - **Different misconception** — `x^2 - 5x + 6 = 0 → (x - 2)(x - 3) = 0 → x = 3 or x = 3 → x = 3`: expected ARITH_SLIP, got unclassified
-- **Different misconception** — `x^2 = 4x → x^3 - 4x = 0`: expected ARITH_SLIP, got unclassified
 - **Different misconception** — `x^2 = 4x → x^2 - 4x = 0 → x(x - 5) = 0 → x = 0 or x = 5`: expected ARITH_SLIP, got unclassified
+- **Different misconception** — `2x^2 - 18 = 0 → 2x^2 = 18 → x^2 = 9 → x = ±4 → x = -4 or x = 4`: expected ARITH_SLIP, got unclassified

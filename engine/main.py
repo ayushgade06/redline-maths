@@ -27,7 +27,7 @@ from redline import __version__, ai, boxes, db, guard, practice  # noqa: E402
 from redline.catalog import CATALOG, entry  # noqa: E402
 from redline.malrules import Diagnosis, diagnose  # noqa: E402
 from redline.safe_parse import ParseError, detect_variable, normalize, parse_line  # noqa: E402
-from redline.verifier import VerifyResult, verify_lines  # noqa: E402
+from redline.verifier import VerifyResult, is_derivative, resolve_task, strip_names, verify_lines, witness  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 log = logging.getLogger("redline")
@@ -49,10 +49,21 @@ class APIError(HTTPException):
         super().__init__(status, {"code": code, "message": message})
 
 
+class QuotaError(APIError):
+    def __init__(self):
+        super().__init__(
+            429,
+            "quota_exhausted",
+            "Today's free AI reading budget is used up. Try a sample or type your steps: checking and built-in hints still work.",
+        )
+        self.detail["retry_after_s"] = ai.seconds_to_reset()
+        self.headers = {"Retry-After": str(self.detail["retry_after_s"])}
+
+
 @app.exception_handler(HTTPException)
 async def _http_error(_: Request, exc: HTTPException):
     detail = exc.detail if isinstance(exc.detail, dict) else {"code": "error", "message": str(exc.detail)}
-    return JSONResponse({"error": detail}, status_code=exc.status_code)
+    return JSONResponse({"error": detail}, status_code=exc.status_code, headers=getattr(exc, "headers", None))
 
 
 @app.exception_handler(RequestValidationError)
@@ -130,6 +141,8 @@ class LineIn(BaseModel):
 class VerifyIn(BaseModel):
     problem: str | None = Field(default=None, max_length=160)
     lines: list[LineIn] = Field(min_length=1, max_length=20)
+    # "auto" detects derivative work from dy/dx =, y' =, f'(x) = or d/dx; otherwise solve/simplify.
+    task: Literal["auto", "solve", "simplify", "differentiate"] = "auto"
 
 
 class TranscribeIn(BaseModel):
@@ -169,7 +182,7 @@ class EventIn(BaseModel):
 
 def _verify(body: VerifyIn) -> VerifyResult:
     try:
-        return verify_lines(body.problem, [ln.ascii for ln in body.lines])
+        return verify_lines(body.problem, [ln.ascii for ln in body.lines], body.task)
     except ParseError as e:
         raise APIError(422, e.code, e.reason) from None
 
@@ -217,8 +230,20 @@ def _misconception_json(d: Diagnosis | None):
         "evidence": d.evidence,
         "rationale": d.rationale,
         "focus": d.focus,
+        "rule": e.get("rule") if d.evidence == "verified" else None,
         "practice": d.id in practice.TEMPLATES,
     }
+
+
+def _evidence(res: VerifyResult) -> dict | None:
+    """Deterministic, answer-free proof for the first wrong line (see verifier.witness)."""
+    i = res.first_error_index
+    if i is None or res.parsed[i] is None:
+        return None
+    if res.lines[i].detail == "keeps_extraneous":
+        return witness(res.base, res.parsed[i]) if res.base is not None else None
+    prev = _prev_index(res, i)
+    return witness(prev, res.parsed[i]) if prev is not None else None
 
 
 # ---------- routes ----------
@@ -230,7 +255,7 @@ def health():
         "status": "ok",
         "version": __version__,
         "model": ai.MODEL,
-        "ai": "ok" if ai.available() else "disabled",
+        "ai": ("ok" if ai.quota_left() else "quota_exhausted") if ai.available() else "disabled",
         "db": db.health(),
     }
 
@@ -252,6 +277,8 @@ def transcribe(body: TranscribeIn):
         try:
             out = ai.transcribe(raw, body.mime)
             break
+        except ai.AIQuotaExhausted:
+            raise QuotaError() from None
         except ai.AIUnavailable:
             raise APIError(
                 503, "ai_unavailable", "Handwriting reading is unavailable right now. Type your steps instead."
@@ -261,12 +288,14 @@ def transcribe(body: TranscribeIn):
                 raise APIError(502, "ai_bad_output", "Couldn't read that photo. Try again or type your steps.") from None
 
     texts = [normalize(str(ln.get("ascii", ""))) for ln in out["lines"]]
+    deriv = resolve_task(out.get("problem"), texts) == "differentiate"
+    math = [strip_names(t) for t in texts] if deriv else texts  # `dy/dx =` names a line; it isn't math
     try:
-        var = detect_variable(texts)
+        var = detect_variable(math)
     except ParseError:
         var = None
     lines = []
-    for ln, text in zip(out["lines"], texts, strict=True):
+    for ln, text, m in zip(out["lines"], texts, math, strict=True):
         if not text or len(lines) >= 20:
             continue
         box = [min(1000, max(0, int(v))) / 1000 for v in (ln.get("box_2d") or [])[:4]]
@@ -280,7 +309,7 @@ def transcribe(body: TranscribeIn):
             "parse_ok": True,
         }
         try:
-            parse_line(text, var)
+            parse_line(m, var)
         except ParseError as e:
             item.update(parse_ok=False, parse_error=e.reason)
         lines.append(item)
@@ -306,6 +335,8 @@ def verify(body: VerifyIn):
         "first_error_id": ids[res.first_error_index] if res.first_error_index is not None else None,
         "final_correct": res.final_correct,
         "misconception": _misconception_json(d),
+        "evidence": _evidence(res),
+        "task": res.task,
         "scope_ok": res.scope_ok,
         "offline": offline,
     }
@@ -324,6 +355,16 @@ def _template_hint(mid: str, level: int, line_no: int, focus: str | None, exampl
     return e["hints"][level].format(line=line_no, focus=f"`{focus}`" if focus else "that part")
 
 
+def _diff_focus(prev, focus: str):
+    try:
+        f = parse_line(focus, str(prev.var)).expr
+    except ParseError:
+        return None
+    from sympy import diff
+
+    return diff(f, prev.var)
+
+
 @app.post("/api/hint")
 def hint(body: HintIn):
     if body.misconception_id not in CATALOG and body.misconception_id != "OTHER":
@@ -337,6 +378,9 @@ def hint(body: HintIn):
     d = diagnose(prev, curr) if (curr is not None and prev is not None) else None
     focus = d.focus if d and d.id == body.misconception_id else None
     fragment = d.correct_fragment if d and d.id == body.misconception_id else None
+    deriv = is_derivative(prev)
+    if deriv:  # the answer is f'(x): never show it, or the derivative of the part that went wrong
+        fragment = [prev.expr] + ([_diff_focus(prev, focus)] if focus else [])
     mid = body.misconception_id
     roots = set(res.correct_set) if res.correct_set is not None and res.correct_set.is_FiniteSet else set()
     example = None
@@ -361,14 +405,14 @@ def hint(body: HintIn):
                 draft = ai.hint(body.level, facts, body.lang, strict=strict)
             except (ai.AIUnavailable, ai.AIBadOutput):
                 break
-            if guard.check(draft, res.variable, res.correct_set, fragment):
+            if guard.check(draft, res.variable, res.correct_set, fragment, allow_brackets=not deriv):
                 text, source = draft, "ai"
                 break
             regenerated = True
             log.info(json.dumps({"event": "guard_blocked", "level": body.level, "strict": strict}))
     if text is None:
         text = _template_hint(mid, body.level, i + 1, focus, example)
-        if not guard.check(text, res.variable, res.correct_set, fragment):  # templates are tested; belt and braces
+        if not guard.check(text, res.variable, res.correct_set, fragment, allow_brackets=not deriv):  # belt and braces
             text = f"Look closely at line {i + 1} and compare it with the line before, one term at a time."
     return {
         "text": text,

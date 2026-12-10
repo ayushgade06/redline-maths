@@ -12,6 +12,7 @@ import json
 import logging
 import os
 
+from . import db
 from .catalog import CATALOG
 
 log = logging.getLogger("redline.ai")
@@ -24,8 +25,33 @@ class AIUnavailable(Exception):
     """No key, quota exhausted, network/5xx: callers fall back to offline behaviour."""
 
 
+class AIQuotaExhausted(AIUnavailable):
+    """DAILY_AI_CAP reached: AI features pause until the next UTC day; everything else works."""
+
+
 class AIBadOutput(Exception):
     """The model answered, but not in the contracted shape."""
+
+
+def daily_cap() -> int | None:
+    v = os.getenv("DAILY_AI_CAP", "").strip()
+    return int(v) if v.lstrip("-").isdigit() else None
+
+
+def quota_left() -> bool:
+    cap = daily_cap()
+    if cap is None:
+        return True
+    used = db.ai_calls_today()
+    return cap > 0 and (used is None or used < cap)
+
+
+def seconds_to_reset() -> int:
+    import datetime
+
+    now = datetime.datetime.now(datetime.UTC)
+    tomorrow = (now + datetime.timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+    return int((tomorrow - now).total_seconds())
 
 
 _client = None  # anthropic.Anthropic, imported lazily: the SDK takes seconds to import
@@ -46,16 +72,27 @@ def _get_client():
     return _client
 
 
-def _call(system: str, content: list, schema: dict, effort: str, max_tokens: int = 4000) -> dict:
+def _call(
+    system: str, content: list, schema: dict | None, effort: str | None, max_tokens: int = 4000, model: str | None = None
+) -> dict:
     import anthropic
 
+    client = _get_client()  # raises AIUnavailable without a key, before the cap is touched
+    cap = daily_cap()
+    if cap is not None and not db.take_ai_call(cap):
+        raise AIQuotaExhausted("DAILY_AI_CAP reached")
+    output_config = {}
+    if effort:
+        output_config["effort"] = effort
+    if schema:
+        output_config["format"] = {"type": "json_schema", "schema": schema}
     try:
-        resp = _get_client().beta.messages.create(
-            model=MODEL,
+        resp = client.beta.messages.create(
+            model=model or MODEL,
             max_tokens=max_tokens,
             system=system,
             messages=[{"role": "user", "content": content}],
-            output_config={"effort": effort, "format": {"type": "json_schema", "schema": schema}},
+            output_config=output_config,
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",
         )
@@ -75,15 +112,19 @@ def _call(system: str, content: list, schema: dict, effort: str, max_tokens: int
     text = next((b.text for b in resp.content if b.type == "text"), "")
     try:
         return json.loads(text)
-    except json.JSONDecodeError as e:
-        raise AIBadOutput("invalid json") from e
+    except json.JSONDecodeError:
+        start, end = text.find("{"), text.rfind("}")  # unstructured calls (eval baseline) may wrap JSON in prose
+        try:
+            return json.loads(text[start : end + 1]) if start >= 0 else {}
+        except json.JSONDecodeError as e:
+            raise AIBadOutput("invalid json") from e
 
 
 TRANSCRIBE_SYSTEM = """You are a transcription component inside a math-checking app. You read photos of a learner's handwritten algebra.
 
 Transcribe each line of mathematical working EXACTLY as written, including mistakes. Never correct, solve, simplify, complete or reorder anything. If a line is wrong, keep it wrong.
 
-Output each line in this ASCII grammar: digits, one single-letter variable, + - * / ^ ( ) = and sqrt(). Use ^ for powers, "or" between alternative answers (x = 3 or x = -3), and write fractions as a/b with brackets where needed, e.g. (x+1)/2. Write implicit multiplication as written by the learner (2x and 2(x-3) are fine).
+Output each line in this ASCII grammar: digits, one single-letter variable, + - * / ^ ( ) = < > <= >= and the functions sqrt sin cos tan exp ln log. Use ^ for powers (e^x for the exponential), "or" between alternative answers (x = 3 or x = -3), and write fractions as a/b with brackets where needed, e.g. (x+1)/2. Write implicit multiplication as written by the learner (2x, 2(x-3) and x^2 sin(x) are fine). Keep a line's label if the learner wrote one, e.g. "y = x^2 sin(x)", "dy/dx = ...", "f'(x) = ...".
 
 For every line give box_2d = [ymin, xmin, ymax, xmax], integers normalized to 0-1000 relative to the full image, tightly around that line's ink. Give confidence "low" if any character is ambiguous.
 

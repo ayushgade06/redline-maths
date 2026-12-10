@@ -7,6 +7,7 @@ student's own writing, so it is never a leak).
 
 CATALOG: dict[str, dict] = {
     "NEG_DIST_FIRST_ONLY": {
+        "rule": "−k(a − b) → −ka − kb",
         "name": "Negative distributed to only the first term",
         "description": "When a negative number multiplies a bracket, the sign changes every term inside — not just the first.",
         "concept": "A minus in front of a bracket multiplies each term: −k(a + b) = −ka − kb, and −k(a − b) = −ka + kb.",
@@ -16,6 +17,7 @@ CATALOG: dict[str, dict] = {
         },
     },
     "DIST_FIRST_ONLY": {
+        "rule": "k(a + b) → ka + b",
         "name": "Multiplied only the first term in the bracket",
         "description": "The number outside a bracket has to multiply every term inside it.",
         "concept": "Distribution: k(a + b) = ka + kb. Every term inside the bracket gets multiplied by k.",
@@ -25,6 +27,7 @@ CATALOG: dict[str, dict] = {
         },
     },
     "MOVE_NO_SIGN_FLIP": {
+        "rule": "a + b = c → a = c + b",
         "name": "Moved a term across '=' without changing its sign",
         "description": "Moving a term to the other side really means subtracting (or adding) it on both sides, which flips its sign.",
         "concept": "If a term is added on one side, you remove it by subtracting it from both sides — so it appears with the opposite sign on the other side.",
@@ -34,6 +37,7 @@ CATALOG: dict[str, dict] = {
         },
     },
     "DIVIDE_ONE_TERM": {
+        "rule": "ka + b = c → a + b = c/k",
         "name": "Divided only one term by a number",
         "description": "When you divide one side of an equation, every term on that side must be divided.",
         "concept": "(a + b) / k = a/k + b/k. Dividing a side means dividing each term on it.",
@@ -43,6 +47,7 @@ CATALOG: dict[str, dict] = {
         },
     },
     "SQUARE_OF_SUM": {
+        "rule": "(a + b)² → a² + b²",
         "name": "Squared a sum term by term",
         "description": "(a + b)² is not a² + b². Squaring a sum produces a middle term 2ab.",
         "concept": "(a + b)² = (a + b)(a + b) = a² + 2ab + b². Squaring each term separately drops the 2ab.",
@@ -52,6 +57,7 @@ CATALOG: dict[str, dict] = {
         },
     },
     "COMBINE_UNLIKE": {
+        "rule": "ax + b → (a + b)x",
         "name": "Combined unlike terms",
         "description": "Only like terms (same variable, same power) can be added together. 3x + 2 can't become 5x.",
         "concept": "Like terms share exactly the same variable part: 3x and 2x combine to 5x, but 3x and 2 (or x² and x) stay separate.",
@@ -61,6 +67,7 @@ CATALOG: dict[str, dict] = {
         },
     },
     "SQRT_LOST_NEG_ROOT": {
+        "rule": "y² = c → y = √c only",
         "name": "Forgot the ± when taking a square root",
         "description": "Taking the square root of both sides gives two possibilities: positive and negative.",
         "concept": "If y² = 9, then y = 3 or y = −3, because both square to 9. Square-rooting an equation needs ±.",
@@ -70,6 +77,7 @@ CATALOG: dict[str, dict] = {
         },
     },
     "DIV_BY_VARIABLE": {
+        "rule": "x·A = x·B → A = B",
         "name": "Divided by an expression that could be zero",
         "description": "Dividing both sides by the variable (or a bracket containing it) throws away the solution that makes it zero.",
         "concept": "Instead of dividing by x, move everything to one side and factor: x² = kx → x² − kx = 0 → x(x − k) = 0.",
@@ -79,6 +87,7 @@ CATALOG: dict[str, dict] = {
         },
     },
     "ARITH_SLIP": {
+        "rule": "same step, one number changed",
         "name": "Arithmetic slip",
         "description": "The method is fine, but one number came out wrong.",
         "concept": "The step uses the right idea; one calculation (an addition, subtraction, multiplication or division) went wrong.",
@@ -88,6 +97,7 @@ CATALOG: dict[str, dict] = {
         },
     },
     "TRANSPOSE_MULT_AS_ADD": {
+        "rule": "kx = c → x = c − k",
         "name": "Undid multiplication by subtracting",
         "description": "To undo 'times k' you divide by k; subtracting k undoes addition, not multiplication.",
         "concept": "Each operation has an inverse: + undoes −, and ÷ undoes ×. In kx = c, x is multiplied by k, so divide both sides by k.",
@@ -108,7 +118,56 @@ CATALOG["EXTRANEOUS_ROOT"] = {
     },
 }
 
+CATALOG["EXTRANEOUS_ROOT"]["rule"] = "keeps a value that fails the original equation"
+
+# Added for AI OpenBuild (Dec 2026): derivatives and inequalities.
+CATALOG.update(
+    {
+        "DERIV_CHAIN_MISSING": {
+            "rule": "d/dx f(g(x)) → f′(g(x))",
+            "name": "Chain rule: forgot the inside derivative",
+            "description": "When a function has another function inside it, its derivative needs an extra factor: the derivative of the inside.",
+            "concept": "Chain rule: d/dx f(g(x)) = f′(g(x)) · g′(x). Differentiate the outside, keep the inside as it is, then multiply by the derivative of the inside.",
+            "hints": {
+                1: "Look at {focus} in the function. Is there an expression inside a bracket or a function, and did line {line} account for it?",
+                2: "When something other than plain x sits inside a function or a power, the derivative gets one more factor: the derivative of that inside part.",
+            },
+        },
+        "DERIV_PRODUCT_AS_PRODUCT": {
+            "rule": "d/dx (u·v) → u′·v′",
+            "name": "Product rule: multiplied the two derivatives",
+            "description": "The derivative of a product is not the product of the derivatives.",
+            "concept": "Product rule: (u·v)′ = u′·v + u·v′. It has two terms: differentiate one factor at a time while keeping the other.",
+            "hints": {
+                1: "In the function, {focus} is a product of two parts that both contain x. How many terms should its derivative have?",
+                2: "For a product u·v, the derivative is u′·v + u·v′: one term where u is differentiated and v is kept, and one the other way round.",
+            },
+        },
+        "DERIV_POWER_NO_REDUCE": {
+            "rule": "d/dx xⁿ → n·xⁿ",
+            "name": "Power rule: kept the same exponent",
+            "description": "When the power comes down in front, the exponent must drop by one.",
+            "concept": "Power rule: d/dx xⁿ = n·xⁿ⁻¹. Bring the power down as a coefficient AND reduce the exponent by 1.",
+            "hints": {
+                1: "Look at {focus} and compare its exponent with the exponent in the matching term of line {line}.",
+                2: "The power rule does two things at once: the exponent becomes a coefficient, and the new exponent is one less than before.",
+            },
+        },
+        "INEQ_NO_FLIP": {
+            "rule": "−ka < c → a < −c/k",
+            "name": "Didn't flip the inequality sign",
+            "description": "Multiplying or dividing both sides of an inequality by a negative number reverses its direction.",
+            "concept": "If a < b, then −a > −b. So when you multiply or divide both sides by a negative number, < becomes > (and ≤ becomes ≥).",
+            "hints": {
+                1: "In line {line}, both sides were multiplied or divided by something. Was it positive or negative, and what happened to the inequality sign?",
+                2: "Try it with numbers: 2 < 3 is true, but after multiplying by −1, −2 < −3 is false. Dividing by a negative reverses the inequality.",
+            },
+        },
+    }
+)
+
 OTHER = {
+    "rule": None,
     "name": "Unclassified error",
     "description": "This step changes the answer, but it doesn't match a known misconception pattern.",
     "concept": "Compare the two lines carefully, one operation at a time.",
