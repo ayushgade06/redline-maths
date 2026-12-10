@@ -423,3 +423,12 @@ def test_hint_route_quotes_only_lines_before_the_error(monkeypatch):
         .json()
     )
     assert h["source"] == "template"
+
+
+def test_ai_hypothesis_rationale_is_guarded(monkeypatch):
+    monkeypatch.setattr(ai, "available", lambda: True)
+    lines = [{"id": f"l{i}", "ascii": a} for i, a in enumerate(["5 - 2x + 6 = 1", "-2x - 1 = 1"])]
+    for text, shown in (("Recheck how you combined 5 and 6.", True), ("It should be 11 - 2x = 1, so x = 5.", False)):
+        monkeypatch.setattr(ai, "hypothesize", lambda *a, _t=text: {"id": "ARITH_SLIP", "rationale": _t})
+        m = TestClient(main.app).post("/api/verify", json={"lines": lines}).json()["misconception"]
+        assert m["evidence"] == "ai_hypothesis" and (m["rationale"] == text) is shown

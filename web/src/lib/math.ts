@@ -23,7 +23,7 @@ function tokenize(src: string): Tok[] {
     const num = /^\d+(\.\d+)?/.exec(s.slice(i));
     if (num) { out.push({ t: "num", v: num[0] }); i += num[0].length; continue; }
     const dd = /^d([a-z]?)\s*\/\s*d([a-z])/.exec(s.slice(i));
-    if (dd) { out.push({ t: "word", v: `\\frac{d${dd[1]}}{d${dd[2]}}` }); i += dd[0].length; continue; }
+    if (dd) { out.push({ t: "word", v: `\\dfdx d${dd[1]}/d${dd[2]}` }); i += dd[0].length; continue; }
     const word = /^(sqrt|sin|cos|tan|exp|ln|log|or)(?![a-z])/i.exec(s.slice(i));
     if (word) { out.push({ t: "word", v: word[0].toLowerCase() }); i += word[0].length; continue; }
     const rel = /^(<=|>=)/.exec(s.slice(i));
@@ -83,7 +83,7 @@ function render(nodes: Node[]): string {
       continue;
     }
     if (!isGroup(n) && n.t === "word" && FUNCS.has(n.v)) { parts.push(`\\${n.v} `); continue; }
-    if (!isGroup(n) && n.t === "word" && n.v.startsWith("\\frac")) { parts.push(n.v); continue; }
+    if (!isGroup(n) && n.t === "word" && n.v.startsWith("\\dfdx ")) { parts.push(n.v.slice(6)); continue; }
     if (!isGroup(n) && n.t === "op") {
       const next = nodes[i + 1];
       if (n.v === "^" && next) { parts.push(`^{${atom(next, false)}}`); i++; continue; }

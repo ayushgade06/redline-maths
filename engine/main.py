@@ -215,7 +215,11 @@ def _diagnosis(res: VerifyResult) -> tuple[Diagnosis | None, bool]:
         return None, True
     except ai.AIBadOutput:
         return None, False
-    return Diagnosis(h["id"], "ai_hypothesis", rationale=h["rationale"]), False
+    rationale = h["rationale"]
+    quoted = [pl.text for pl in res.parsed[:i] if pl is not None]
+    if rationale and not guard.check(rationale, res.variable, res.correct_set, quoted=quoted):
+        rationale = None  # the model can work the answer out from the two lines; never show it
+    return Diagnosis(h["id"], "ai_hypothesis", rationale=rationale), False
 
 
 def _misconception_json(d: Diagnosis | None):

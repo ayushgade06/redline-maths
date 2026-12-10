@@ -8,6 +8,7 @@ type Eval = {
   synthetic: { n_cases: number; metrics: Metric[]; by_misconception: { id: string; name: string; n: number; correct: number }[] };
   photos: { date: string; n_photos: number; metrics: Metric[]; note: string } | null;
   hints: { date: string; n: number; metrics: Metric[] } | null;
+  hints_new?: { date: string; n: number; metrics: Metric[] } | null;
   failures: { kind: string; lines: string[]; expected: string; got: string }[];
   ablation: Ablation | null;
   injection: Injection | null;
@@ -209,11 +210,20 @@ export default function HowItWorks() {
                 <MetricTable metrics={ev.hints.metrics} caption="Hint leak evaluation" />
               </div>
             )}
+            {ev.hints_new && (
+              <div>
+                <h3 className="font-display text-lg font-semibold">
+                  Hint answer leaks, derivatives and inequalities ({ev.hints_new.n} live generations, {ev.hints_new.date})
+                </h3>
+                <p className="mb-3 mt-1 text-sm text-ink-3">Restating a line you already wrote before the mistake isn't counted as a leak.</p>
+                <MetricTable metrics={ev.hints_new.metrics} caption="Hint leak evaluation, derivatives and inequalities" />
+              </div>
+            )}
             {ev.photos ? (
               <div>
-                <h3 className="font-display text-lg font-semibold">Photos ({ev.photos.n_photos}, {ev.photos.date})</h3>
+                <h3 className="font-display text-lg font-semibold">Sample sheets, read live ({ev.photos.n_photos}, {ev.photos.date})</h3>
                 <p className="mb-3 mt-1 text-sm text-ink-3">{ev.photos.note}</p>
-                <MetricTable metrics={ev.photos.metrics} caption="Photo evaluation" />
+                <MetricTable metrics={ev.photos.metrics} caption="Sample sheet evaluation" />
               </div>
             ) : null}
             {ev.gallery.length > 0 && (
