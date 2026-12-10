@@ -1849,5 +1849,653 @@
   ],
   "first_error": 3,
   "misconception": "ARITH_SLIP"
+ },
+ {
+  "seed": "deriv-1",
+  "lines": [
+   "y = x^3 + 2x",
+   "dy/dx = 3x^2 + 2"
+  ],
+  "first_error": null,
+  "misconception": null
+ },
+ {
+  "seed": "deriv-1",
+  "lines": [
+   "y = x^3 + 2x",
+   "dy/dx = 3x^3 + 2"
+  ],
+  "first_error": 1,
+  "misconception": "DERIV_POWER_NO_REDUCE"
+ },
+ {
+  "seed": "deriv-2",
+  "lines": [
+   "y = 4x^5 - 3x^2",
+   "dy/dx = 20x^4 - 6x"
+  ],
+  "first_error": null,
+  "misconception": null
+ },
+ {
+  "seed": "deriv-2",
+  "lines": [
+   "y = 4x^5 - 3x^2",
+   "dy/dx = 20x^5 - 6x^2"
+  ],
+  "first_error": 1,
+  "misconception": "DERIV_POWER_NO_REDUCE"
+ },
+ {
+  "seed": "deriv-3",
+  "lines": [
+   "y = x^2 sin(x)",
+   "dy/dx = x^2cos(x) + 2x*sin(x)"
+  ],
+  "first_error": null,
+  "misconception": null
+ },
+ {
+  "seed": "deriv-3",
+  "lines": [
+   "y = x^2 sin(x)",
+   "dy/dx = 2x*cos(x)"
+  ],
+  "first_error": 1,
+  "misconception": "DERIV_PRODUCT_AS_PRODUCT"
+ },
+ {
+  "seed": "deriv-4",
+  "lines": [
+   "y = x^3 cos(x)",
+   "dy/dx = -x^3sin(x) + 3x^2cos(x)"
+  ],
+  "first_error": null,
+  "misconception": null
+ },
+ {
+  "seed": "deriv-4",
+  "lines": [
+   "y = x^3 cos(x)",
+   "dy/dx = -3x^2sin(x)"
+  ],
+  "first_error": 1,
+  "misconception": "DERIV_PRODUCT_AS_PRODUCT"
+ },
+ {
+  "seed": "deriv-5",
+  "lines": [
+   "y = x e^x",
+   "dy/dx = x*exp(x) + exp(x)"
+  ],
+  "first_error": null,
+  "misconception": null
+ },
+ {
+  "seed": "deriv-5",
+  "lines": [
+   "y = x e^x",
+   "dy/dx = exp(x)"
+  ],
+  "first_error": 1,
+  "misconception": "DERIV_PRODUCT_AS_PRODUCT"
+ },
+ {
+  "seed": "deriv-6",
+  "lines": [
+   "y = x^2 e^(3x)",
+   "dy/dx = 3x^2exp(3x) + 2x*exp(3x)"
+  ],
+  "first_error": null,
+  "misconception": null
+ },
+ {
+  "seed": "deriv-6",
+  "lines": [
+   "y = x^2 e^(3x)",
+   "dy/dx = x^2exp(3x) + 2x*exp(3x)"
+  ],
+  "first_error": 1,
+  "misconception": "DERIV_CHAIN_MISSING"
+ },
+ {
+  "seed": "deriv-6",
+  "lines": [
+   "y = x^2 e^(3x)",
+   "dy/dx = 6x*exp(3x)"
+  ],
+  "first_error": 1,
+  "misconception": "DERIV_PRODUCT_AS_PRODUCT"
+ },
+ {
+  "seed": "deriv-7",
+  "lines": [
+   "y = sin(3x^2)",
+   "dy/dx = 6x*cos(3x^2)"
+  ],
+  "first_error": null,
+  "misconception": null
+ },
+ {
+  "seed": "deriv-7",
+  "lines": [
+   "y = sin(3x^2)",
+   "dy/dx = cos(3x^2)"
+  ],
+  "first_error": 1,
+  "misconception": "DERIV_CHAIN_MISSING"
+ },
+ {
+  "seed": "deriv-8",
+  "lines": [
+   "y = cos(5x)",
+   "dy/dx = -5sin(5x)"
+  ],
+  "first_error": null,
+  "misconception": null
+ },
+ {
+  "seed": "deriv-8",
+  "lines": [
+   "y = cos(5x)",
+   "dy/dx = -sin(5x)"
+  ],
+  "first_error": 1,
+  "misconception": "DERIV_CHAIN_MISSING"
+ },
+ {
+  "seed": "deriv-9",
+  "lines": [
+   "y = (2x + 1)^5",
+   "dy/dx = 10(2x + 1)^4"
+  ],
+  "first_error": null,
+  "misconception": null
+ },
+ {
+  "seed": "deriv-9",
+  "lines": [
+   "y = (2x + 1)^5",
+   "dy/dx = 5(2x + 1)^4"
+  ],
+  "first_error": 1,
+  "misconception": "DERIV_CHAIN_MISSING"
+ },
+ {
+  "seed": "deriv-9",
+  "lines": [
+   "y = (2x + 1)^5",
+   "dy/dx = 10(2x + 1)^5"
+  ],
+  "first_error": 1,
+  "misconception": "DERIV_POWER_NO_REDUCE"
+ },
+ {
+  "seed": "deriv-10",
+  "lines": [
+   "y = (x^2 - 3)^4",
+   "dy/dx = 8x*(x^2 - 3)^3"
+  ],
+  "first_error": null,
+  "misconception": null
+ },
+ {
+  "seed": "deriv-10",
+  "lines": [
+   "y = (x^2 - 3)^4",
+   "dy/dx = 4(x^2 - 3)^3"
+  ],
+  "first_error": 1,
+  "misconception": "DERIV_CHAIN_MISSING"
+ },
+ {
+  "seed": "deriv-10",
+  "lines": [
+   "y = (x^2 - 3)^4",
+   "dy/dx = 8x^2(x^2 - 3)^4"
+  ],
+  "first_error": 1,
+  "misconception": "DERIV_POWER_NO_REDUCE"
+ },
+ {
+  "seed": "deriv-11",
+  "lines": [
+   "y = e^(4x)",
+   "dy/dx = 4exp(4x)"
+  ],
+  "first_error": null,
+  "misconception": null
+ },
+ {
+  "seed": "deriv-11",
+  "lines": [
+   "y = e^(4x)",
+   "dy/dx = exp(4x)"
+  ],
+  "first_error": 1,
+  "misconception": "DERIV_CHAIN_MISSING"
+ },
+ {
+  "seed": "deriv-12",
+  "lines": [
+   "y = ln(x^2 + 1)",
+   "dy/dx = 2x/(x^2 + 1)"
+  ],
+  "first_error": null,
+  "misconception": null
+ },
+ {
+  "seed": "deriv-12",
+  "lines": [
+   "y = ln(x^2 + 1)",
+   "dy/dx = 1/(x^2 + 1)"
+  ],
+  "first_error": 1,
+  "misconception": "DERIV_CHAIN_MISSING"
+ },
+ {
+  "seed": "deriv-13",
+  "lines": [
+   "y = x ln(x)",
+   "dy/dx = log(x) + 1"
+  ],
+  "first_error": null,
+  "misconception": null
+ },
+ {
+  "seed": "deriv-13",
+  "lines": [
+   "y = x ln(x)",
+   "dy/dx = 1/x"
+  ],
+  "first_error": 1,
+  "misconception": "DERIV_PRODUCT_AS_PRODUCT"
+ },
+ {
+  "seed": "deriv-14",
+  "lines": [
+   "y = sqrt(x^2 + 9)",
+   "dy/dx = x/sqrt(x^2 + 9)"
+  ],
+  "first_error": null,
+  "misconception": null
+ },
+ {
+  "seed": "deriv-14",
+  "lines": [
+   "y = sqrt(x^2 + 9)",
+   "dy/dx = 1/(2sqrt(x^2 + 9))"
+  ],
+  "first_error": 1,
+  "misconception": "DERIV_CHAIN_MISSING"
+ },
+ {
+  "seed": "deriv-15",
+  "lines": [
+   "y = (x + 1)(x - 2)",
+   "dy/dx = 2x - 1"
+  ],
+  "first_error": null,
+  "misconception": null
+ },
+ {
+  "seed": "deriv-15",
+  "lines": [
+   "y = (x + 1)(x - 2)",
+   "dy/dx = 1"
+  ],
+  "first_error": 1,
+  "misconception": "DERIV_PRODUCT_AS_PRODUCT"
+ },
+ {
+  "seed": "deriv-16",
+  "lines": [
+   "y = tan(2x)",
+   "dy/dx = 2tan(2x)^2 + 2"
+  ],
+  "first_error": null,
+  "misconception": null
+ },
+ {
+  "seed": "deriv-16",
+  "lines": [
+   "y = tan(2x)",
+   "dy/dx = tan(2x)^2 + 1"
+  ],
+  "first_error": 1,
+  "misconception": "DERIV_CHAIN_MISSING"
+ },
+ {
+  "seed": "ineq-1",
+  "lines": [
+   "2x + 3 < 7",
+   "2x < 4",
+   "x < 2"
+  ],
+  "first_error": null,
+  "misconception": null
+ },
+ {
+  "seed": "ineq-1",
+  "lines": [
+   "2x + 3 < 7",
+   "2x < 10"
+  ],
+  "first_error": 1,
+  "misconception": "MOVE_NO_SIGN_FLIP"
+ },
+ {
+  "seed": "ineq-1",
+  "lines": [
+   "2x + 3 < 7",
+   "5x < 7"
+  ],
+  "first_error": 1,
+  "misconception": "COMBINE_UNLIKE"
+ },
+ {
+  "seed": "ineq-2",
+  "lines": [
+   "-2x < 6",
+   "x > -3"
+  ],
+  "first_error": null,
+  "misconception": null
+ },
+ {
+  "seed": "ineq-2",
+  "lines": [
+   "-2x < 6",
+   "x < -3"
+  ],
+  "first_error": 1,
+  "misconception": "INEQ_NO_FLIP"
+ },
+ {
+  "seed": "ineq-2",
+  "lines": [
+   "-2x < 6",
+   "x < 8"
+  ],
+  "first_error": 1,
+  "misconception": "TRANSPOSE_MULT_AS_ADD"
+ },
+ {
+  "seed": "ineq-3",
+  "lines": [
+   "5 - 3x >= 11",
+   "-3x >= 6",
+   "x <= -2"
+  ],
+  "first_error": null,
+  "misconception": null
+ },
+ {
+  "seed": "ineq-3",
+  "lines": [
+   "5 - 3x >= 11",
+   "-3x >= 16"
+  ],
+  "first_error": 1,
+  "misconception": "MOVE_NO_SIGN_FLIP"
+ },
+ {
+  "seed": "ineq-3",
+  "lines": [
+   "5 - 3x >= 11",
+   "2x >= 11"
+  ],
+  "first_error": 1,
+  "misconception": "COMBINE_UNLIKE"
+ },
+ {
+  "seed": "ineq-3",
+  "lines": [
+   "5 - 3x >= 11",
+   "-3x >= 6",
+   "x >= -2"
+  ],
+  "first_error": 2,
+  "misconception": "INEQ_NO_FLIP"
+ },
+ {
+  "seed": "ineq-3",
+  "lines": [
+   "5 - 3x >= 11",
+   "-3x >= 6",
+   "x >= 9"
+  ],
+  "first_error": 2,
+  "misconception": "TRANSPOSE_MULT_AS_ADD"
+ },
+ {
+  "seed": "ineq-4",
+  "lines": [
+   "3(x - 1) <= 2x + 4",
+   "3x - 3 <= 2x + 4",
+   "x <= 7"
+  ],
+  "first_error": null,
+  "misconception": null
+ },
+ {
+  "seed": "ineq-4",
+  "lines": [
+   "3(x - 1) <= 2x + 4",
+   "3x - 1 <= 2x + 4"
+  ],
+  "first_error": 1,
+  "misconception": "DIST_FIRST_ONLY"
+ },
+ {
+  "seed": "ineq-4",
+  "lines": [
+   "3(x - 1) <= 2x + 4",
+   "3x <= 2x + 1"
+  ],
+  "first_error": 1,
+  "misconception": "MOVE_NO_SIGN_FLIP"
+ },
+ {
+  "seed": "ineq-4",
+  "lines": [
+   "3(x - 1) <= 2x + 4",
+   "0 <= 2x + 4"
+  ],
+  "first_error": 1,
+  "misconception": "COMBINE_UNLIKE"
+ },
+ {
+  "seed": "ineq-4",
+  "lines": [
+   "3(x - 1) <= 2x + 4",
+   "3x - 3 <= 2x + 4",
+   "3x <= 2x + 1"
+  ],
+  "first_error": 2,
+  "misconception": "MOVE_NO_SIGN_FLIP"
+ },
+ {
+  "seed": "ineq-4",
+  "lines": [
+   "3(x - 1) <= 2x + 4",
+   "3x - 3 <= 2x + 4",
+   "0 <= 2x + 4"
+  ],
+  "first_error": 2,
+  "misconception": "COMBINE_UNLIKE"
+ },
+ {
+  "seed": "ineq-5",
+  "lines": [
+   "-x/4 > 2",
+   "-x > 8",
+   "x < -8"
+  ],
+  "first_error": null,
+  "misconception": null
+ },
+ {
+  "seed": "ineq-5",
+  "lines": [
+   "-x/4 > 2",
+   "x > 9/4"
+  ],
+  "first_error": 1,
+  "misconception": "TRANSPOSE_MULT_AS_ADD"
+ },
+ {
+  "seed": "ineq-5",
+  "lines": [
+   "-x/4 > 2",
+   "-x > 8",
+   "x > -8"
+  ],
+  "first_error": 2,
+  "misconception": "INEQ_NO_FLIP"
+ },
+ {
+  "seed": "ineq-5",
+  "lines": [
+   "-x/4 > 2",
+   "-x > 8",
+   "x > 9"
+  ],
+  "first_error": 2,
+  "misconception": "TRANSPOSE_MULT_AS_ADD"
+ },
+ {
+  "seed": "ineq-6",
+  "lines": [
+   "7 - x <= 3",
+   "-x <= -4",
+   "x >= 4"
+  ],
+  "first_error": null,
+  "misconception": null
+ },
+ {
+  "seed": "ineq-6",
+  "lines": [
+   "7 - x <= 3",
+   "-x <= 10"
+  ],
+  "first_error": 1,
+  "misconception": "MOVE_NO_SIGN_FLIP"
+ },
+ {
+  "seed": "ineq-6",
+  "lines": [
+   "7 - x <= 3",
+   "6x <= 3"
+  ],
+  "first_error": 1,
+  "misconception": "COMBINE_UNLIKE"
+ },
+ {
+  "seed": "ineq-6",
+  "lines": [
+   "7 - x <= 3",
+   "-x <= -4",
+   "x <= 4"
+  ],
+  "first_error": 2,
+  "misconception": "INEQ_NO_FLIP"
+ },
+ {
+  "seed": "ineq-6",
+  "lines": [
+   "7 - x <= 3",
+   "-x <= -4",
+   "x <= -3"
+  ],
+  "first_error": 2,
+  "misconception": "TRANSPOSE_MULT_AS_ADD"
+ },
+ {
+  "seed": "ineq-7",
+  "lines": [
+   "4x - 5 > 2x + 1",
+   "2x > 6",
+   "x > 3"
+  ],
+  "first_error": null,
+  "misconception": null
+ },
+ {
+  "seed": "ineq-7",
+  "lines": [
+   "4x - 5 > 2x + 1",
+   "4x > 2x - 4"
+  ],
+  "first_error": 1,
+  "misconception": "MOVE_NO_SIGN_FLIP"
+ },
+ {
+  "seed": "ineq-7",
+  "lines": [
+   "4x - 5 > 2x + 1",
+   "-x > 2x + 1"
+  ],
+  "first_error": 1,
+  "misconception": "COMBINE_UNLIKE"
+ },
+ {
+  "seed": "ineq-7",
+  "lines": [
+   "4x - 5 > 2x + 1",
+   "2x > 6",
+   "x > 4"
+  ],
+  "first_error": 2,
+  "misconception": "TRANSPOSE_MULT_AS_ADD"
+ },
+ {
+  "seed": "ineq-8",
+  "lines": [
+   "-5x + 2 >= 17",
+   "-5x >= 15",
+   "x <= -3"
+  ],
+  "first_error": null,
+  "misconception": null
+ },
+ {
+  "seed": "ineq-8",
+  "lines": [
+   "-5x + 2 >= 17",
+   "-5x >= 19"
+  ],
+  "first_error": 1,
+  "misconception": "MOVE_NO_SIGN_FLIP"
+ },
+ {
+  "seed": "ineq-8",
+  "lines": [
+   "-5x + 2 >= 17",
+   "-3x >= 17"
+  ],
+  "first_error": 1,
+  "misconception": "COMBINE_UNLIKE"
+ },
+ {
+  "seed": "ineq-8",
+  "lines": [
+   "-5x + 2 >= 17",
+   "-5x >= 15",
+   "x >= -3"
+  ],
+  "first_error": 2,
+  "misconception": "INEQ_NO_FLIP"
+ },
+ {
+  "seed": "ineq-8",
+  "lines": [
+   "-5x + 2 >= 17",
+   "-5x >= 15",
+   "x >= 20"
+  ],
+  "first_error": 2,
+  "misconception": "TRANSPOSE_MULT_AS_ADD"
  }
 ]

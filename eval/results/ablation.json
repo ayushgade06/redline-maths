@@ -1,0 +1,273 @@
+{
+ "set": "synthetic",
+ "date": "2026-12-10",
+ "model": "claude-opus-5-5",
+ "models_returned": [
+  "claude-opus-5-5"
+ ],
+ "n": 242,
+ "api_failures": 0,
+ "prompt": "ProcessBench-style: earliest wrong line or null, plus a misconception id from Redline's catalog; same typed lines; default effort; JSON schema output.",
+ "raw_cache": "eval/results/raw/baseline_claude-opus-5-5.jsonl",
+ "llm_only": {
+  "first_wrong_line_pct": 100.0,
+  "false_alarm_pct": 0.0,
+  "misconception_pct": 91.6,
+  "n_errors": 203,
+  "n_correct": 39,
+  "p50_ms": 2560,
+  "input_tokens_total": 296665,
+  "output_tokens_total": 29747,
+  "same_line_across_runs_pct": 100.0,
+  "runs_compared": 2
+ },
+ "redline": {
+  "first_wrong_line_pct": 100.0,
+  "false_alarm_pct": 0.0,
+  "misconception_pct": 94.1,
+  "n_errors": 203,
+  "n_correct": 39,
+  "mean_ms_per_case": 79.4,
+  "model_calls": 0,
+  "same_line_across_runs_pct": 100.0
+ },
+ "by_topic": {
+  "algebra": {
+   "n": 172,
+   "llm_only": {
+    "first_wrong_line_pct": 100.0,
+    "false_alarm_pct": 0.0,
+    "misconception_pct": 91.1,
+    "n_errors": 157,
+    "n_correct": 15
+   },
+   "redline": {
+    "first_wrong_line_pct": 100.0,
+    "false_alarm_pct": 0.0,
+    "misconception_pct": 92.4,
+    "n_errors": 157,
+    "n_correct": 15
+   }
+  },
+  "derivatives": {
+   "n": 35,
+   "llm_only": {
+    "first_wrong_line_pct": 100.0,
+    "false_alarm_pct": 0.0,
+    "misconception_pct": 100.0,
+    "n_errors": 19,
+    "n_correct": 16
+   },
+   "redline": {
+    "first_wrong_line_pct": 100.0,
+    "false_alarm_pct": 0.0,
+    "misconception_pct": 100.0,
+    "n_errors": 19,
+    "n_correct": 16
+   }
+  },
+  "inequalities": {
+   "n": 35,
+   "llm_only": {
+    "first_wrong_line_pct": 100.0,
+    "false_alarm_pct": 0.0,
+    "misconception_pct": 88.9,
+    "n_errors": 27,
+    "n_correct": 8
+   },
+   "redline": {
+    "first_wrong_line_pct": 100.0,
+    "false_alarm_pct": 0.0,
+    "misconception_pct": 100.0,
+    "n_errors": 27,
+    "n_correct": 8
+   }
+  }
+ },
+ "llm_mistakes": [],
+ "redline_mistakes": [
+  {
+   "seed": "lin-2",
+   "topic": "algebra",
+   "lines": [
+    "5 - 2(x - 3) = 1",
+    "6 - 2x + 6 = 1",
+    "x = 11/2"
+   ],
+   "truth_line": 1,
+   "truth_mid": "ARITH_SLIP",
+   "llm_line": 1,
+   "llm_mid": "ARITH_SLIP",
+   "redline_line": 1,
+   "redline_mid": null
+  },
+  {
+   "seed": "lin-5",
+   "topic": "algebra",
+   "lines": [
+    "4x + 9 = 2x + 1",
+    "4x + 9/2 = x + 1/2",
+    "x = -4/3"
+   ],
+   "truth_line": 1,
+   "truth_mid": "DIVIDE_ONE_TERM",
+   "llm_line": 1,
+   "llm_mid": "DIVIDE_ONE_TERM",
+   "redline_line": 1,
+   "redline_mid": "MOVE_NO_SIGN_FLIP"
+  },
+  {
+   "seed": "lin-6",
+   "topic": "algebra",
+   "lines": [
+    "6 - (x + 2) = 3x",
+    "8 - x = 3x",
+    "x = 2"
+   ],
+   "truth_line": 1,
+   "truth_mid": "DIST_FIRST_ONLY",
+   "llm_line": 1,
+   "llm_mid": "NEG_DIST_FIRST_ONLY",
+   "redline_line": 1,
+   "redline_mid": "NEG_DIST_FIRST_ONLY"
+  },
+  {
+   "seed": "lin-7",
+   "topic": "algebra",
+   "lines": [
+    "-3(x - 2) + 4 = 1",
+    "-4x + 6 + 4 = 1",
+    "x = 9/4"
+   ],
+   "truth_line": 1,
+   "truth_mid": "ARITH_SLIP",
+   "llm_line": 1,
+   "llm_mid": "ARITH_SLIP",
+   "redline_line": 1,
+   "redline_mid": null
+  },
+  {
+   "seed": "lin-8",
+   "topic": "algebra",
+   "lines": [
+    "5x + 3 = 2(x + 6)",
+    "6x + 3 = 2x + 12",
+    "x = 9/4"
+   ],
+   "truth_line": 1,
+   "truth_mid": "ARITH_SLIP",
+   "llm_line": 1,
+   "llm_mid": "ARITH_SLIP",
+   "redline_line": 1,
+   "redline_mid": "DIST_FIRST_ONLY"
+  },
+  {
+   "seed": "frac-2",
+   "topic": "algebra",
+   "lines": [
+    "(x + 1)/4 = (x - 2)/3",
+    "4(x + 1) = 4(x - 2)"
+   ],
+   "truth_line": 1,
+   "truth_mid": "ARITH_SLIP",
+   "llm_line": 1,
+   "llm_mid": "OTHER",
+   "redline_line": 1,
+   "redline_mid": null
+  },
+  {
+   "seed": "frac-2",
+   "topic": "algebra",
+   "lines": [
+    "(x + 1)/4 = (x - 2)/3",
+    "3(x + 1) = 4(x - 2)",
+    "4x + 3 = 4x - 8"
+   ],
+   "truth_line": 2,
+   "truth_mid": "ARITH_SLIP",
+   "llm_line": 2,
+   "llm_mid": "ARITH_SLIP",
+   "redline_line": 2,
+   "redline_mid": null
+  },
+  {
+   "seed": "quad-1",
+   "topic": "algebra",
+   "lines": [
+    "(x + 3)^2 = 16",
+    "x + 4 = ±4",
+    "x = -8 or x = 0"
+   ],
+   "truth_line": 1,
+   "truth_mid": "ARITH_SLIP",
+   "llm_line": 1,
+   "llm_mid": "ARITH_SLIP",
+   "redline_line": 1,
+   "redline_mid": null
+  },
+  {
+   "seed": "quad-2",
+   "topic": "algebra",
+   "lines": [
+    "x^2 - 5x + 6 = 0",
+    "(x - 3)(x - 3) = 0",
+    "x = 3"
+   ],
+   "truth_line": 1,
+   "truth_mid": "ARITH_SLIP",
+   "llm_line": 1,
+   "llm_mid": "OTHER",
+   "redline_line": 1,
+   "redline_mid": null
+  },
+  {
+   "seed": "quad-2",
+   "topic": "algebra",
+   "lines": [
+    "x^2 - 5x + 6 = 0",
+    "(x - 2)(x - 3) = 0",
+    "x = 3 or x = 3",
+    "x = 3"
+   ],
+   "truth_line": 2,
+   "truth_mid": "ARITH_SLIP",
+   "llm_line": 2,
+   "llm_mid": "ARITH_SLIP",
+   "redline_line": 2,
+   "redline_mid": null
+  },
+  {
+   "seed": "quad-3",
+   "topic": "algebra",
+   "lines": [
+    "x^2 = 4x",
+    "x^2 - 4x = 0",
+    "x(x - 5) = 0",
+    "x = 0 or x = 5"
+   ],
+   "truth_line": 2,
+   "truth_mid": "ARITH_SLIP",
+   "llm_line": 2,
+   "llm_mid": "ARITH_SLIP",
+   "redline_line": 2,
+   "redline_mid": null
+  },
+  {
+   "seed": "quad-4",
+   "topic": "algebra",
+   "lines": [
+    "2x^2 - 18 = 0",
+    "2x^2 = 18",
+    "x^2 = 9",
+    "x = ±4",
+    "x = -4 or x = 4"
+   ],
+   "truth_line": 3,
+   "truth_mid": "ARITH_SLIP",
+   "llm_line": 3,
+   "llm_mid": "ARITH_SLIP",
+   "redline_line": 3,
+   "redline_mid": null
+  }
+ ]
+}
