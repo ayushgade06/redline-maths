@@ -283,6 +283,7 @@ def test_derivative_hint_never_leaks_the_derivative(ai_on, monkeypatch):
 def test_daily_cap_returns_friendly_429_and_keeps_offline_paths(ai_on, monkeypatch):
     monkeypatch.setenv("DAILY_AI_CAP", "0")
     monkeypatch.setattr(ai, "_get_client", lambda: object())  # never reached past the cap
+    monkeypatch.setattr(main, "_allow", lambda *a, **k: True)  # isolate from the per-IP limit used by other tests
     img = (Path(__file__).resolve().parents[2] / "web" / "public" / "samples" / "negative-bracket.jpg").read_bytes()
     import base64
 
